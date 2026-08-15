@@ -92,10 +92,11 @@ function emitText(
   let content = node.content
 
   // If content is a cell reference (starts with $), look up the value.
+  // Only resolve if the cell exists — otherwise treat as literal text (e.g. "$0/mo").
   if (content.startsWith('$') && state) {
     const cellId = content.slice(1)
     const val = state.cells[cellId]
-    content = valToString(val)
+    if (val !== undefined) content = valToString(val)
   }
 
   return {
