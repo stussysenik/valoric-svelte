@@ -49,6 +49,16 @@ The product spec lives in `references/patterns/`. Read these before building any
 | `canvas-engine.md` | Node-graph editor: pan/zoom, flat id-map, edges, auto-layout |
 | `ir-and-codegen.md` | IR is the moat: parse → ir → fold → emit. CRDTs operate on the IR. |
 
+## Competitors
+
+| Competitor | What it does | Why it matters |
+|------------|--------------|----------------|
+| **Plasmic** | Visual builder for React/Next.js. Generates real code, integrates with existing codebases. | The closest competitor. Proves the market. We differentiate on local-first + multiplayer + multi-target emit. |
+| **Quant UX** | Open-source UX prototyping + usability testing. Self-hostable, design systems. | Validates open-source + managed hosting model. |
+| **paper.design** | Figma + AI/asset tooling + B2B managed hosting. | The funding competitor. |
+
+Plasmic is the design surface benchmark — our GUI needs its level of polish. Quant UX proves open-source UX tools can be businesses. paper.design is what we're competing with for funding.
+
 ## Working Conventions
 
 1. **Commit often.** One change, one commit. Atomic diffs.

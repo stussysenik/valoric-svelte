@@ -25,6 +25,18 @@ Atomic commits make it easy to:
 
 **Valoric** is a local-first, real-time, multiplayer B2B design/codegen tool. It's the collaborative engine that lets teams work on the same document simultaneously, with or without internet, at 1000x performance.
 
+### Competition
+
+| Competitor | What it does | Why it matters |
+|------------|--------------|----------------|
+| **Plasmic** | Visual builder for React/Next.js. Generates real code, integrates with existing codebases, component variants/slots. | The closest competitor to valoric's core value prop. Proves the market. |
+| **Quant UX** | Open-source UX prototyping + usability testing. Heatmaps, A/B testing, screen recordings, Docker deploy. | Validates open-source + managed hosting business model. |
+| **paper.design** | Figma's collaborative canvas + AI/asset tooling + B2B managed hosting. | The funding competitor (original reference). |
+| **tldraw** | Infinite canvas engine + reactive state model. | The canvas primitive — we steal its binding and camera math. |
+| **Figma** | Collaborative design tool. | The design surface benchmark. |
+
+Plasmic is the most dangerous: it already does "visual builder that generates real code" and has product-market fit. Our differentiation is local-first + real-time multiplayer + IR-based architecture + multi-target emit.
+
 ### The Core Architecture
 
 ```
