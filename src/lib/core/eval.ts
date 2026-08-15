@@ -24,6 +24,7 @@ export function init(app: App): Rt {
 function zero(ty: Ty): Val {
   switch (ty.t) {
     case 'TInt': return { t: 'VInt', i: 0 }
+    case 'TFloat': return { t: 'VFloat', f: 0 }
     case 'TStr': return { t: 'VStr', s: '' }
     case 'TBool': return { t: 'VBool', b: false }
     case 'TList': return { t: 'VList', of: ty.of, items: [] }
@@ -41,6 +42,15 @@ export function evalExpr(e: Expr, rt: Rt): Val {
       const r = evalExpr(e.r, rt)
       if (l.t === 'VInt' && r.t === 'VInt') {
         return evalBin(e.op, l.i, r.i)
+      }
+      if (l.t === 'VFloat' && r.t === 'VFloat') {
+        return evalBinFloat(e.op, l.f, r.f)
+      }
+      // Mixed int/float: promote to float
+      if ((l.t === 'VInt' || l.t === 'VFloat') && (r.t === 'VInt' || r.t === 'VFloat')) {
+        const lf = l.t === 'VFloat' ? l.f : l.i
+        const rf = r.t === 'VFloat' ? r.f : r.i
+        return evalBinFloat(e.op, lf, rf)
       }
       if (l.t === 'VStr' && r.t === 'VStr' && e.op === 'bAdd') {
         return { t: 'VStr', s: l.s + r.s }
@@ -65,6 +75,17 @@ function evalBin(op: string, l: number, r: number): Val {
   }
 }
 
+function evalBinFloat(op: string, l: number, r: number): Val {
+  switch (op) {
+    case 'bAdd': return { t: 'VFloat', f: l + r }
+    case 'bSub': return { t: 'VFloat', f: l - r }
+    case 'bMul': return { t: 'VFloat', f: l * r }
+    case 'bDiv': return { t: 'VFloat', f: r !== 0 ? l / r : 0 }
+    case 'bMod': return { t: 'VFloat', f: r !== 0 ? l % r : 0 }
+    default: return { t: 'VFloat', f: 0 }
+  }
+}
+
 function evalFn(f: Expr extends { t: 'XFn'; f: infer F } ? F : never, arg: Val, _rt: Rt): Val {
   switch (f.t) {
     case 'FIdStr':
@@ -80,6 +101,7 @@ function evalFn(f: Expr extends { t: 'XFn'; f: infer F } ? F : never, arg: Val, 
 export function tyOf(v: Val): Ty {
   switch (v.t) {
     case 'VInt': return { t: 'TInt' }
+    case 'VFloat': return { t: 'TFloat' }
     case 'VStr': return { t: 'TStr' }
     case 'VBool': return { t: 'TBool' }
     case 'VList': return { t: 'TList', of: v.of }

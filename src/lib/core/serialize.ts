@@ -30,6 +30,7 @@ function cellToJson(c: Cell): unknown {
 function tyToJson(ty: Ty): unknown {
   switch (ty.t) {
     case 'TInt': return 'int'
+    case 'TFloat': return 'float'
     case 'TStr': return 'str'
     case 'TBool': return 'bool'
     case 'TList': return { t: 'list', of: tyToJson(ty.of) }
@@ -43,6 +44,7 @@ function tyToJson(ty: Ty): unknown {
 function valToJson(v: Val): unknown {
   switch (v.t) {
     case 'VInt': return v.i
+    case 'VFloat': return v.f
     case 'VStr': return v.s
     case 'VBool': return v.b
     case 'VList': return { t: 'list', of: tyToJson(v.of), items: v.items.map(valToJson) }
@@ -84,6 +86,8 @@ function nodeToJson(n: NodeKind): unknown {
     case 'NScreen': return { t: 'NScreen', title: n.title, kids: n.kids.map(childToJson) }
     case 'NGrid': return { t: 'NGrid', cols: n.cols, gap: n.gap, kids: n.kids.map(childToJson) }
     case 'NCheckout': return { t: 'NCheckout', handler: n.handler }
+    case 'NPath': return { t: 'NPath', degree: n.degree, from: exprToJson(n.from) }
+    case 'NSurface': return { t: 'NSurface', degreeU: n.degreeU, degreeV: n.degreeV, knotsU: n.knotsU, knotsV: n.knotsV, from: exprToJson(n.from) }
   }
 }
 

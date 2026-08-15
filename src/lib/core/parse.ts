@@ -97,6 +97,7 @@ function readTy(v: JsonValue, path: string): Result<Ty> {
   if (typeof v === 'string') {
     switch (v) {
       case 'int': return ok({ t: 'TInt' })
+      case 'float': return ok({ t: 'TFloat' })
       case 'str': return ok({ t: 'TStr' })
       case 'bool': return ok({ t: 'TBool' })
       default: return fail('G1Shape', path, `unknown type: "${v}"`)
@@ -131,6 +132,10 @@ function readVal(v: JsonValue, path: string, ty: Ty): Result<Val> {
       const r = readInt(v, path)
       return r.ok ? ok({ t: 'VInt', i: r.value }) : r
     }
+    case 'TFloat': {
+      const r = readFloat(v, path)
+      return r.ok ? ok({ t: 'VFloat', f: r.value }) : r
+    }
     case 'TStr': {
       const r = readString(v, path)
       return r.ok ? ok({ t: 'VStr', s: r.value }) : r
@@ -140,21 +145,38 @@ function readVal(v: JsonValue, path: string, ty: Ty): Result<Val> {
       return r.ok ? ok({ t: 'VBool', b: r.value }) : r
     }
     case 'TList': {
-      if (!Array.isArray(v)) return fail('G1Shape', path, 'expected array')
-      const items: Val[] = []
-      for (let i = 0; i < v.length; i++) {
-        const ir = readVal(v[i]!, `${path}[${i}]`, ty.of)
-        if (!ir.ok) return ir
-        items.push(ir.value)
+      // Raw array form.
+      if (Array.isArray(v)) {
+        const items: Val[] = []
+        for (let i = 0; i < v.length; i++) {
+          const ir = readVal(v[i]!, `${path}[${i}]`, ty.of)
+          if (!ir.ok) return ir
+          items.push(ir.value)
+        }
+        return ok({ t: 'VList', of: ty.of, items })
       }
-      return ok({ t: 'VList', of: ty.of, items })
+      // Wrapped self-describing form { t:'list', of, items }.
+      const o = readObject(v, path)
+      if (!o.ok) return o
+      if (o.value.t === 'list') {
+        const ofR = readTy(o.value.of, `${path}.of`)
+        if (!ofR.ok) return ofR
+        const itemsR = readArray(o.value.items, `${path}.items`, (it, ip) => readVal(it, ip, ofR.value))
+        if (!itemsR.ok) return itemsR
+        return ok({ t: 'VList', of: ofR.value, items: itemsR.value })
+      }
+      return fail('G1Shape', path, 'expected list init')
     }
     case 'TRec': {
       const o = readObject(v, path)
       if (!o.ok) return o
+      // Raw form { name: val } or wrapped self-describing { t:'rec', fields:{ name: val } }.
+      const wrapped = o.value.t === 'rec'
+      const fieldMap = wrapped ? readObject(o.value.fields, `${path}.fields`) : o
+      if (!fieldMap.ok) return fieldMap
       const fields: Record<string, Val> = {}
       for (const f of ty.fields) {
-        const fv = o.value[f.name]
+        const fv = fieldMap.value[f.name]
         if (fv === undefined) return fail('G1Shape', `${path}.${f.name}`, `missing field`)
         const vr = readVal(fv, `${path}.${f.name}`, f.ty)
         if (!vr.ok) return vr
@@ -369,6 +391,26 @@ function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<N
       if (!handler.ok) return handler
       return ok({ t: 'NCheckout' as const, handler: handler.value })
     }
+    case 'NPath': {
+      const degree = readInt(o.value.degree, `${path}.degree`)
+      if (!degree.ok) return degree
+      const from = readExpr(o.value.from, `${path}.from`)
+      if (!from.ok) return from
+      return ok({ t: 'NPath' as const, degree: degree.value, from: from.value })
+    }
+    case 'NSurface': {
+      const degreeU = readInt(o.value.degreeU, `${path}.degreeU`)
+      if (!degreeU.ok) return degreeU
+      const degreeV = readInt(o.value.degreeV, `${path}.degreeV`)
+      if (!degreeV.ok) return degreeV
+      const knotsU = readArray(o.value.knotsU, `${path}.knotsU`, (item, itemPath) => readFloat(item, itemPath))
+      if (!knotsU.ok) return knotsU
+      const knotsV = readArray(o.value.knotsV, `${path}.knotsV`, (item, itemPath) => readFloat(item, itemPath))
+      if (!knotsV.ok) return knotsV
+      const from = readExpr(o.value.from, `${path}.from`)
+      if (!from.ok) return from
+      return ok({ t: 'NSurface' as const, degreeU: degreeU.value, degreeV: degreeV.value, knotsU: knotsU.value, knotsV: knotsV.value, from: from.value })
+    }
     default:
       return fail('G1Shape', path, `unknown node kind: "${String(t)}"`)
   }
@@ -399,6 +441,11 @@ function readObject(v: JsonValue, path: string): Result<Record<string, JsonValue
 
 function readString(v: JsonValue, path: string): Result<string> {
   if (typeof v !== 'string') return fail('G1Shape', path, `expected string, got ${typeof v}`)
+  return ok(v)
+}
+
+function readFloat(v: JsonValue, path: string): Result<number> {
+  if (typeof v !== 'number') return fail('G1Shape', path, `expected number, got ${typeof v}`)
   return ok(v)
 }
 

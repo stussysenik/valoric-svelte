@@ -4,10 +4,12 @@
   import { selection } from '$stores/selection.js'
   import { emitNode } from '$core/emit.js'
   import { isCode } from '$stores/mode.js'
-  import Node from './Node.svelte'
+  import Node from './TreeNode.svelte'
   import CodeEditor from './CodeEditor.svelte'
   import { serializeApp } from '$core/serialize.js'
   import { parseApp } from '$core/parse.js'
+  import { currentMesh } from '$stores/mesh.js'
+  import ThreeViewport from './ThreeViewport.svelte'
 
   let { onAction } = $props<{
     onAction?: (action: unknown, nodeId: string) => void
@@ -28,7 +30,11 @@
   const irSource = $derived(serializeApp($document))
 </script>
 
-{#if $isCode}
+{#if $currentMesh.mesh}
+  <div class="canvas-3d">
+    <ThreeViewport mesh={$currentMesh.mesh} color={$currentMesh.color} />
+  </div>
+{:else if $isCode}
   <CodeEditor source={irSource} on:change={(e) => {
     const parsed = parseApp(e.detail)
     if (parsed.ok) document.set(parsed.value)
@@ -61,5 +67,11 @@
     justify-content: center;
     min-height: 80vh;
     padding: 2rem;
+  }
+
+  .canvas-3d {
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
   }
 </style>

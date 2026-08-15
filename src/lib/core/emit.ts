@@ -4,7 +4,7 @@
 //
 // Faithful to kernel/emit/Emit.hx and valoric-flutter/lib/src/emit/emit.dart.
 
-import type { NodeKind, ChildEntry, Val } from './ir.js'
+import type { NodeKind, ChildEntry, Val } from '$core/emit.js'
 import type { FoldState } from './fold.js'
 
 // A rendered node is a Svelte component descriptor.
@@ -46,6 +46,10 @@ export function emitNode(
       return emitGrid(node, state, selectedId, nodeId)
     case 'NCheckout':
       return emitCheckout(node, nodeId)
+    case 'NPath':
+      return emitPath(node, state, nodeId)
+    case 'NSurface':
+      return emitSurface(node, state, nodeId)
   }
 }
 
@@ -168,13 +172,14 @@ function emitEach(
   selectedId: string | null,
   nodeId: string,
 ): RenderedNode {
-  const items = state?.cells[node.src]?.t === 'VList' ? state.cells[node.src].items : []
+  const cell = state?.cells[node.src]
+  const items = cell?.t === 'VList' ? cell.items : []
 
   return {
     kind: 'each',
     tag: 'div',
     props: { src: node.src, itemCount: items.length },
-    children: items.map((item, i) => {
+    children: items.map((item: Val, i: number) => {
       // Render each child with the item as context
       return {
         kind: 'each-item',
@@ -277,10 +282,63 @@ function emitCheckout(
   }
 }
 
+function emitPath(
+  node: Extract<NodeKind, { t: 'NPath' }>,
+  state: FoldState | null,
+  nodeId: string,
+): RenderedNode {
+  // The geometry fold evaluates the path node into a mesh.
+  // For now, render a placeholder — the Three.js viewport handles the real render.
+  return {
+    kind: 'path',
+    tag: 'div',
+    props: { degree: node.degree },
+    children: [],
+    style: {
+      width: '100%',
+      minHeight: '200px',
+      backgroundColor: '#F5F5F5',
+      border: '1px solid #E0E0E0',
+      borderRadius: '4px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    classes: ['valoric-path'],
+  }
+}
+
+function emitSurface(
+  node: Extract<NodeKind, { t: 'NSurface' }>,
+  state: FoldState | null,
+  nodeId: string,
+): RenderedNode {
+  // The geometry fold evaluates the surface node into a mesh.
+  // For now, render a placeholder — the Three.js viewport handles the real render.
+  return {
+    kind: 'surface',
+    tag: 'div',
+    props: { degreeU: node.degreeU, degreeV: node.degreeV },
+    children: [],
+    style: {
+      width: '100%',
+      minHeight: '200px',
+      backgroundColor: '#F5F5F5',
+      border: '1px solid #E0E0E0',
+      borderRadius: '4px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    classes: ['valoric-surface'],
+  }
+}
+
 function valToString(val: Val | undefined): string {
   if (!val) return ''
   switch (val.t) {
     case 'VInt': return String(val.i)
+    case 'VFloat': return String(val.f)
     case 'VStr': return val.s
     case 'VBool': return val.b ? 'true' : 'false'
     case 'VList': return `[${val.items.length} items]`

@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Reference OSS repos (embedded git repos, not ours to commit)
+references/oss/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

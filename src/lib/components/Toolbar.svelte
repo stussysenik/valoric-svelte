@@ -1,6 +1,6 @@
 <script lang="ts">
   import { viewMode, designMode, isCode } from '$stores/mode.js'
-  import { history } from '$stores/history.js'
+  import { undo, redo, clear, canUndo, canRedo } from '$stores/history.js'
   import { document } from '$stores/document.js'
   import { counterTemplate } from '$templates/counter.js'
   import { todoTemplate } from '$templates/todo.js'
@@ -14,26 +14,26 @@
   }
 
   function handleUndo() {
-    history.undo()
+    undo()
   }
 
   function handleRedo() {
-    history.redo()
+    redo()
   }
 
   function handleReset() {
     document.reset()
-    history.clear()
+    clear()
   }
 
   function loadCounter() {
     document.set(counterTemplate())
-    history.clear()
+    clear()
   }
 
   function loadTodo() {
     document.set(todoTemplate())
-    history.clear()
+    clear()
   }
 </script>
 
@@ -60,8 +60,8 @@
     </button>
   </div>
   <div class="toolbar-right">
-    <button onclick={handleUndo} disabled={!$history.canUndo}>↶</button>
-    <button onclick={handleRedo} disabled={!$history.canRedo}>↷</button>
+    <button onclick={handleUndo} disabled={!$canUndo}>↶</button>
+    <button onclick={handleRedo} disabled={!$canRedo}>↷</button>
     <span class="divider">|</span>
     <button onclick={loadCounter}>Counter</button>
     <button onclick={loadTodo}>Todo</button>

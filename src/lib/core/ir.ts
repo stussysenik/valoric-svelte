@@ -42,6 +42,7 @@ export type Gate = 'G1Shape' | 'G2Graph'
 
 export type Ty =
   | { t: 'TInt' }
+  | { t: 'TFloat' }
   | { t: 'TStr' }
   | { t: 'TBool' }
   | { t: 'TList'; of: Ty }
@@ -89,6 +90,7 @@ export type Fn =
 /** payload carries its own type: a mismatched Val is unrepresentable. */
 export type Val =
   | { t: 'VInt'; i: number }
+  | { t: 'VFloat'; f: number }
   | { t: 'VStr'; s: string }
   | { t: 'VBool'; b: boolean }
   | { t: 'VList'; of: Ty; items: Val[] }
@@ -150,6 +152,8 @@ export type NodeKind =
   | { t: 'NScreen'; title: string; kids: ChildEntry[] }
   | { t: 'NGrid'; cols: Cols; gap: SpaceRank; kids: ChildEntry[] }
   | { t: 'NCheckout'; handler: string }
+  | { t: 'NPath'; degree: number; from: Expr }
+  | { t: 'NSurface'; degreeU: number; degreeV: number; knotsU: number[]; knotsV: number[]; from: Expr }
 
 export interface Cell {
   readonly id: CellId
@@ -179,6 +183,7 @@ export interface App {
 export function tyName(ty: Ty): string {
   switch (ty.t) {
     case 'TInt': return 'int'
+    case 'TFloat': return 'float'
     case 'TStr': return 'str'
     case 'TBool': return 'bool'
     case 'TList': return 'list'
@@ -228,6 +233,8 @@ export function kindName(k: NodeKind): string {
     case 'NScreen': return 'screen'
     case 'NGrid': return 'grid'
     case 'NCheckout': return 'checkout'
+    case 'NPath': return 'path'
+    case 'NSurface': return 'surface'
   }
 }
 

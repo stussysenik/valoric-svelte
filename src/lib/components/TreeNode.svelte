@@ -50,7 +50,7 @@
   on:input={node.tag === 'input' ? handleInput : undefined}
 >
   {#each node.children as child, i}
-    <Node
+    <TreeNode
       node={child}
       {onSelect}
       {selectedId}
