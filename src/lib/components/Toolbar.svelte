@@ -4,6 +4,9 @@
   import { document } from '$stores/document.js'
   import { counterTemplate } from '$templates/counter.js'
   import { todoTemplate } from '$templates/todo.js'
+  import { surfaceTemplate } from '$templates/surface.js'
+  import { exportDocument, exportHtml, importFromFile } from '$core/io.js'
+  import { history } from '$stores/history.js'
 
   function setViewMode(mode: 'visual' | 'code') {
     viewMode.set(mode)
@@ -35,6 +38,39 @@
     document.set(todoTemplate())
     clear()
   }
+
+  function loadSurface() {
+    document.set(surfaceTemplate())
+    clear()
+    viewMode.set('3d')
+  }
+
+  function handleExportJson() {
+    exportDocument(document.get())
+  }
+
+  function handleExportHtml() {
+    exportHtml(document.get().root, history.state)
+  }
+
+  async function handleImport(e: Event) {
+    const input = e.target as HTMLInputElement
+    const file = input.files?.[0]
+    if (!file) return
+    const result = await importFromFile(file)
+    if (result.ok && result.app) {
+      document.set(result.app)
+      clear()
+    } else {
+      alert(`Import failed: ${result.error}`)
+    }
+    input.value = ''
+  }
+
+  // Trigger the hidden file input.
+  function triggerImport() {
+    document.getElementById('file-input')?.click()
+  }
 </script>
 
 <div class="toolbar">
@@ -46,6 +82,9 @@
     </button>
     <button class:active={$viewMode === 'code'} onclick={() => setViewMode('code')}>
       Code
+    </button>
+    <button class:active={$viewMode === '3d'} onclick={() => setViewMode('3d')}>
+      3D
     </button>
   </div>
   <div class="toolbar-center">
@@ -65,6 +104,12 @@
     <span class="divider">|</span>
     <button onclick={loadCounter}>Counter</button>
     <button onclick={loadTodo}>Todo</button>
+    <button onclick={loadSurface}>Surface</button>
+    <span class="divider">|</span>
+    <button onclick={handleExportJson}>⬇ JSON</button>
+    <button onclick={handleExportHtml}>⬇ HTML</button>
+    <button onclick={triggerImport}>⬆ Import</button>
+    <input id="file-input" type="file" accept=".valoric.json,.json" onchange={handleImport} style="display: none" />
     <span class="divider">|</span>
     <button onclick={handleReset}>Reset</button>
   </div>
