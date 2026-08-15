@@ -1,7 +1,7 @@
 // Parse — Gate 1 (shape) validation. Reads canonical JSON into an App.
 // Faithful port of kernel/ir/Parse.hx (Gate 1 only — Gate 2 deferred).
 
-import { JsonValue, parse as parseJson } from './canonical.js'
+import { parse as parseJson } from './canonical.js'
 import { fail, ok, type Result } from './refusal.js'
 import {
   type App,

@@ -60,6 +60,8 @@ export type GenerationStatus =
  * call [generate] many times across a session.
  */
 export interface Generator {
+  /** Provider identifier (e.g. 'mock', 'cerebras'). Used by the UI to show which backend is active. */
+  readonly id: string
   /**
    * Turn [prompt] into a Valoric IR JSON document. Returns [Generated] on
    * success, throws [GenerationError] when the provider exhausts its self-

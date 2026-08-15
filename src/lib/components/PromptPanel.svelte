@@ -1,12 +1,13 @@
 <script lang="ts">
   import { document } from '$stores/document.js'
-  import { history } from '$stores/history.js'
+  import { history, clear } from '$stores/history.js'
   import { viewMode } from '$stores/mode.js'
   import { setMesh, clearMesh } from '$stores/mesh.js'
   import { nurbsWaveSurface, nurbsSphereMesh, nurbsTorusMesh, nurbsCylinderMesh } from '$templates/nurbs-surface.js'
   import { createDefaultGenerator } from '$lib/ai/factory.js'
   import { parseApp } from '$core/parse.js'
   import { serializeApp } from '$core/serialize.js'
+  import type { Generator } from '$lib/ai/types.js'
 
   let prompt = $state('')
   let generating = $state(false)
@@ -79,7 +80,7 @@
       if (parsed.ok) {
         clearMesh()
         document.set(parsed.value)
-        history.clear()
+        clear()
         viewMode.set('visual')
         const source = result.fromCache ? 'offline cache' : `live (${result.attempts} attempt${result.attempts > 1 ? 's' : ''})`
         feedback = `Generated from "${prompt}" via ${source}.`

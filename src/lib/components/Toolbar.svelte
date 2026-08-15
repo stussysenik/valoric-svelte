@@ -1,14 +1,15 @@
 <script lang="ts">
-  import { viewMode, designMode, isCode } from '$stores/mode.js'
+  import { viewMode, designMode } from '$stores/mode.js'
   import { undo, redo, clear, canUndo, canRedo } from '$stores/history.js'
-  import { document } from '$stores/document.js'
+  import { document as docStore } from '$stores/document.js'
+  import { get } from 'svelte/store'
   import { counterTemplate } from '$templates/counter.js'
   import { todoTemplate } from '$templates/todo.js'
   import { surfaceTemplate } from '$templates/surface.js'
   import { exportDocument, exportHtml, importFromFile } from '$core/io.js'
   import { history } from '$stores/history.js'
 
-  function setViewMode(mode: 'visual' | 'code') {
+  function setViewMode(mode: 'visual' | 'code' | '3d') {
     viewMode.set(mode)
   }
 
@@ -25,32 +26,33 @@
   }
 
   function handleReset() {
-    document.reset()
+    docStore.reset()
     clear()
   }
 
   function loadCounter() {
-    document.set(counterTemplate())
+    docStore.set(counterTemplate())
     clear()
   }
 
   function loadTodo() {
-    document.set(todoTemplate())
+    docStore.set(todoTemplate())
     clear()
   }
 
   function loadSurface() {
-    document.set(surfaceTemplate())
+    docStore.set(surfaceTemplate())
     clear()
     viewMode.set('3d')
   }
 
   function handleExportJson() {
-    exportDocument(document.get())
+    exportDocument(docStore.get())
   }
 
   function handleExportHtml() {
-    exportHtml(document.get().root, history.state)
+    const state = get(history)
+    exportHtml(docStore.get().root, state)
   }
 
   async function handleImport(e: Event) {
@@ -59,7 +61,7 @@
     if (!file) return
     const result = await importFromFile(file)
     if (result.ok && result.app) {
-      document.set(result.app)
+      docStore.set(result.app)
       clear()
     } else {
       alert(`Import failed: ${result.error}`)
@@ -69,7 +71,7 @@
 
   // Trigger the hidden file input.
   function triggerImport() {
-    document.getElementById('file-input')?.click()
+    globalThis.document.getElementById('file-input')?.click()
   }
 </script>
 
