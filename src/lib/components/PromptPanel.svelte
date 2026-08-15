@@ -1,14 +1,17 @@
 <script lang="ts">
-  import { selection } from '$stores/selection.js'
   import { document } from '$stores/document.js'
   import { history } from '$stores/history.js'
   import { viewMode } from '$stores/mode.js'
   import { setMesh, clearMesh } from '$stores/mesh.js'
   import { nurbsWaveSurface, nurbsSphereMesh, nurbsTorusMesh, nurbsCylinderMesh } from '$templates/nurbs-surface.js'
+  import { createDefaultGenerator } from '$lib/ai/factory.js'
+  import { parseApp } from '$core/parse.js'
+  import { serializeApp } from '$core/serialize.js'
 
   let prompt = $state('')
   let generating = $state(false)
   let feedback = $state('')
+  let providerId = $state('')
 
   const SUGGESTIONS = [
     'A landing page for a piano app',
@@ -20,65 +23,71 @@
     'A NURBS torus',
   ]
 
+  // The AI generator seam — resolved once, works offline by default.
+  // Flips to live (Cerebras) the moment VITE_CEREBRAS_API_KEY is set.
+  const generator = createDefaultGenerator()
+  providerId = generator.id
+
   async function generate() {
     if (!prompt.trim()) return
     generating = true
     feedback = 'Generating...'
 
-    // Simulate AI generation (mock golem).
-    await new Promise((r) => setTimeout(r, 800))
-
     const p = prompt.toLowerCase()
-    if (p.includes('todo')) {
-      clearMesh()
-      import('$templates/todo.js').then((m) => {
-        document.set(m.todoTemplate())
-        history.clear()
-        feedback = 'Generated a Todo app from your description.'
-      })
-    } else if (p.includes('counter')) {
-      clearMesh()
-      import('$templates/counter.js').then((m) => {
-        document.set(m.counterTemplate())
-        history.clear()
-        feedback = 'Generated a Counter app from your description.'
-      })
-    } else if (p.includes('landing') || p.includes('piano')) {
-      clearMesh()
-      import('$templates/landing.js').then((m) => {
-        document.set(m.landingTemplate())
-        history.clear()
-        feedback = 'Generated a Landing page from your description.'
-      })
-    } else if (p.includes('pricing')) {
-      clearMesh()
-      import('$templates/pricing.js').then((m) => {
-        document.set(m.pricingTemplate())
-        history.clear()
-        feedback = 'Generated a Pricing page from your description.'
-      })
-    } else if (p.includes('nurbs') && p.includes('sphere')) {
+
+    // Geometry shortcuts: these produce meshes, not IR documents.
+    // They bypass the generator seam because they're deterministic geometry.
+    if (p.includes('nurbs') && p.includes('sphere')) {
       const mesh = nurbsSphereMesh(3, 24)
       setMesh(mesh, '#5C7CFF')
       feedback = 'Generated a NURBS sphere (exact representation, degree 2).'
-    } else if (p.includes('nurbs') && p.includes('torus')) {
+      generating = false
+      prompt = ''
+      return
+    }
+    if (p.includes('nurbs') && p.includes('torus')) {
       const mesh = nurbsTorusMesh(3, 1, 24, 16)
       setMesh(mesh, '#14AE5C')
       feedback = 'Generated a NURBS torus.'
-    } else if (p.includes('nurbs') && p.includes('cylinder')) {
+      generating = false
+      prompt = ''
+      return
+    }
+    if (p.includes('nurbs') && p.includes('cylinder')) {
       const mesh = nurbsCylinderMesh(2, 5, 24)
       setMesh(mesh, '#FFB800')
       feedback = 'Generated a NURBS cylinder.'
-    } else if (p.includes('wave') || (p.includes('3d') && p.includes('surface'))) {
+      generating = false
+      prompt = ''
+      return
+    }
+    if (p.includes('wave') || (p.includes('3d') && p.includes('surface'))) {
       const mesh = nurbsWaveSurface(10, 10, 8, 8, 2, 2)
       setMesh(mesh, '#5C7CFF')
       feedback = 'Generated a 3D wave surface.'
-    } else if (p.includes('nurbs') || p.includes('surface') || p.includes('3d')) {
-      const mesh = nurbsSphereMesh(3, 24)
-      setMesh(mesh, '#5C7CFF')
-      feedback = 'Generated a NURBS sphere. Try: torus, cylinder, wave.'
-    } else {
-      feedback = 'Could not generate from that prompt. Try: todo, counter, landing, pricing, nurbs sphere, 3d wave.'
+      generating = false
+      prompt = ''
+      return
+    }
+
+    // IR document generation through the factory seam.
+    // The generator returns IR JSON; parseApp validates it (Gate 1).
+    try {
+      const prior = serializeApp(document.get())
+      const result = await generator.generate({ text: prompt, prior })
+      const parsed = parseApp(result.json)
+      if (parsed.ok) {
+        clearMesh()
+        document.set(parsed.value)
+        history.clear()
+        viewMode.set('visual')
+        const source = result.fromCache ? 'offline cache' : `live (${result.attempts} attempt${result.attempts > 1 ? 's' : ''})`
+        feedback = `Generated from "${prompt}" via ${source}.`
+      } else {
+        feedback = `Generation produced invalid IR: ${parsed.refusal.msg}`
+      }
+    } catch (e) {
+      feedback = `Generation failed: ${e instanceof Error ? e.message : String(e)}`
     }
 
     generating = false
@@ -96,7 +105,7 @@
 <div class="prompt-panel">
   <div class="prompt-header">
     <span class="prompt-title">Describe what you want to build</span>
-    <span class="prompt-hint">Press Enter to generate</span>
+    <span class="prompt-hint">Press to generate · <em>{providerId}</em></span>
   </div>
 
   <div class="prompt-input-row">
@@ -148,6 +157,12 @@
   .prompt-hint {
     font-size: 0.75rem;
     color: #8C8C8C;
+  }
+
+  .prompt-hint em {
+    font-style: normal;
+    color: #0D82F5;
+    font-weight: 500;
   }
 
   .prompt-input-row {

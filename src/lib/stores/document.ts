@@ -5,6 +5,8 @@ import { writable, derived, type Readable } from 'svelte/store'
 import type { App } from '$core/ir.js'
 import { counterTemplate } from '$templates/counter.js'
 
+import { get } from 'svelte/store'
+
 function createDocumentStore() {
   const { subscribe, set, update } = writable<App>(counterTemplate())
 
@@ -12,6 +14,7 @@ function createDocumentStore() {
     subscribe,
     set,
     update,
+    get: () => get<App>({ subscribe }),
     load: (app: App) => set(app),
     reset: () => set(counterTemplate()),
   }
