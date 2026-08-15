@@ -1,89 +1,81 @@
-<script>
-  import svelteLogo from './assets/svelte.svg'
-  import viteLogo from './assets/vite.svg'
-  import heroImg from './assets/hero.png'
-  import Counter from './lib/Counter.svelte'
+<script lang="ts">
+  import Toolbar from '$components/Toolbar.svelte'
+  import Canvas from '$components/Canvas.svelte'
+  import PropertyPanel from '$components/PropertyPanel.svelte'
+  import PromptPanel from '$components/PromptPanel.svelte'
+  import { selection } from '$stores/selection.js'
+  import { history } from '$stores/history.js'
+  import type { ActionData } from '$core/ir.js'
+
+  function handleAction(action: unknown, _nodeId: string) {
+    const a = action as ActionData
+    if (a.t === 'AIncr') {
+      const current = history.state.cells[a.cell]
+      if (current?.t === 'VInt') {
+        history.dispatch('pointer', {
+          action: a,
+          cell: a.cell,
+          from: current.i,
+          to: current.i + 1,
+        })
+      }
+    } else if (a.t === 'ASet') {
+      history.dispatch('pointer', { action: a, cell: a.cell, to: a.to })
+    } else if (a.t === 'AToggle') {
+      const current = history.state.cells[a.path.root]
+      if (current?.t === 'VBool') {
+        history.dispatch('pointer', { action: a, cell: a.path.root, to: { t: 'VBool', b: !current.b } })
+      }
+    } else if (a.t === 'AAppend') {
+      const list = history.state.cells[a.list]
+      if (list?.t === 'VList') {
+        // For demo: append a simple record
+        const newItem = { t: 'VRec' as const, fields: { text: { t: 'VStr' as const, s: 'New item' }, done: { t: 'VBool' as const, b: false } } }
+        history.dispatch('pointer', { action: a, cell: a.list, to: { t: 'VList', of: list.of, items: [...list.items, newItem] } })
+      }
+    }
+  }
 </script>
 
-<section id="center">
-  <div class="hero">
-    <img src={heroImg} class="base" width="170" height="179" alt="" />
-    <img src={svelteLogo} class="framework" alt="Svelte logo" />
-    <img src={viteLogo} class="vite" alt="Vite logo" />
+<div class="app">
+  <PromptPanel />
+  <Toolbar />
+  <div class="main">
+    <Canvas onAction={handleAction} />
+    <PropertyPanel selectedId={$selection} />
   </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/App.svelte</code> and save to test <code>HMR</code></p>
-  </div>
-  <Counter />
-</section>
+</div>
 
-<div class="ticks"></div>
+<style>
+  :global(*) {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#documentation-icon"></use>
-    </svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank" rel="noreferrer">
-          <img class="logo" src={viteLogo} alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://svelte.dev/" target="_blank" rel="noreferrer">
-          <img class="button-icon" src={svelteLogo} alt="" />
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#social-icon"></use>
-    </svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li>
-        <a href="https://github.com/vitejs/vite" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#github-icon"></use>
-          </svg>
-          GitHub
-        </a>
-      </li>
-      <li>
-        <a href="https://chat.vite.dev/" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#discord-icon"></use>
-          </svg>
-          Discord
-        </a>
-      </li>
-      <li>
-        <a href="https://x.com/vite_js" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#x-icon"></use>
-          </svg>
-          X.com
-        </a>
-      </li>
-      <li>
-        <a href="https://bsky.app/profile/vite.dev" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#bluesky-icon"></use>
-          </svg>
-          Bluesky
-        </a>
-      </li>
-    </ul>
-  </div>
-</section>
+  :global(body) {
+    font-family: 'SF Pro Text', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    color: #141414;
+    background: #F5F5F5;
+    -webkit-font-smoothing: antialiased;
+  }
 
-<div class="ticks"></div>
-<section id="spacer"></section>
+  :global(button) {
+    font-family: inherit;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+</style>
