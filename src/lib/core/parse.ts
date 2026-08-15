@@ -3,11 +3,24 @@
 
 import { JsonValue, parse as parseJson } from './canonical.js'
 import { fail, ok, type Result } from './refusal.js'
-import { type App, type Cell, type ChildEntry, type EdgeData, type NodeKind, type Source, type Ty, type Val } from './ir.js'
+import {
+  type App,
+  type ActionData,
+  type Cell,
+  type ChildEntry,
+  type EdgeData,
+  type Expr,
+  type Fn,
+  type NodeKind,
+  type Source,
+  type Ty,
+  type Val,
+} from './ir.js'
 
 const ID_RE = /^[a-z][a-z0-9-]{0,63}$/
 const DIRS = ['dh', 'dv'] as const
 const COLS = ['c2', 'c3', 'c4', 'c6'] as const
+const BINS = ['bAdd', 'bSub', 'bMul', 'bDiv', 'bMod'] as const
 
 export function parseApp(bytes: string): Result<App> {
   let doc: JsonValue
@@ -23,19 +36,19 @@ function readApp(v: JsonValue): Result<App> {
   const o = readObject(v, '$')
   if (!o.ok) return o
 
-  const cells = readArray(o.value['cells'], 'cells', readCell)
+  const cells = readArray(o.value.cells, 'cells', readCell)
   if (!cells.ok) return cells
 
-  const edges = readArray(o.value['edges'], 'edges', readEdge)
+  const edges = readArray(o.value.edges, 'edges', readEdge)
   if (!edges.ok) return edges
 
   const cellTy = new Map<string, Ty>()
   for (const c of cells.value) cellTy.set(c.id, c.ty)
 
-  const root = readNode(o.value['root'], 'root', cellTy)
+  const root = readNode(o.value.root, 'root', cellTy)
   if (!root.ok) return root
 
-  const version = readInt(o.value['v'], 'v')
+  const version = readInt(o.value.v, 'v')
   if (!version.ok) return version
 
   return ok({ v: version.value, cells: cells.value, edges: edges.value, root: root.value })
@@ -152,6 +165,142 @@ function readVal(v: JsonValue, path: string, ty: Ty): Result<Val> {
   }
 }
 
+function readExpr(v: JsonValue, path: string): Result<Expr> {
+  const o = readObject(v, path)
+  if (!o.ok) return o
+  const t = o.value.t
+  switch (t) {
+    case 'XLit': {
+      const valR = readLitVal(o.value.v, `${path}.v`)
+      if (!valR.ok) return valR
+      return ok({ t: 'XLit', v: valR.value })
+    }
+    case 'XCell': {
+      const c = readId(o.value.c, `${path}.c`)
+      if (!c.ok) return c
+      return ok({ t: 'XCell', c: c.value })
+    }
+    case 'XField': {
+      const name = readString(o.value.name, `${path}.name`)
+      if (!name.ok) return name
+      return ok({ t: 'XField', name: name.value })
+    }
+    case 'XBin': {
+      const op = readEnum(o.value.op, BINS, `${path}.op`)
+      if (!op.ok) return op
+      const lR = readExpr(o.value.l, `${path}.l`)
+      if (!lR.ok) return lR
+      const rR = readExpr(o.value.r, `${path}.r`)
+      if (!rR.ok) return rR
+      return ok({ t: 'XBin', op: op.value, l: lR.value, r: rR.value })
+    }
+    case 'XFn': {
+      const fR = readFn(o.value.f, `${path}.f`)
+      if (!fR.ok) return fR
+      const ofR = readExpr(o.value.of, `${path}.of`)
+      if (!ofR.ok) return ofR
+      return ok({ t: 'XFn', f: fR.value, of: ofR.value })
+    }
+    default:
+      return fail('G1Shape', path, `unknown expr type: "${String(t)}"`)
+  }
+}
+
+function readLitVal(v: JsonValue, path: string): Result<Val> {
+  if (typeof v === 'number' && Number.isInteger(v)) return ok({ t: 'VInt', i: v })
+  if (typeof v === 'string') return ok({ t: 'VStr', s: v })
+  if (typeof v === 'boolean') return ok({ t: 'VBool', b: v })
+  if (Array.isArray(v)) {
+    const items: Val[] = []
+    for (let i = 0; i < v.length; i++) {
+      const ir = readLitVal(v[i]!, `${path}[${i}]`)
+      if (!ir.ok) return ir
+      items.push(ir.value)
+    }
+    return ok({ t: 'VList', of: { t: 'TStr' }, items })
+  }
+  const o = readObject(v, path)
+  if (!o.ok) return o
+  if (o.value.t === 'list') {
+    // typed list literal
+    return ok({ t: 'VList', of: { t: 'TStr' }, items: [] })
+  }
+  if (o.value.t === 'rec') {
+    return ok({ t: 'VRec', fields: {} })
+  }
+  return fail('G1Shape', path, `invalid literal value`)
+}
+
+function readFn(v: JsonValue, path: string): Result<Fn> {
+  if (typeof v === 'string') {
+    switch (v) {
+      case 'FIdStr': return ok({ t: 'FIdStr' })
+      case 'FUpper': return ok({ t: 'FUpper' })
+      case 'FShowInt': return ok({ t: 'FShowInt' })
+      case 'FShowBool': return ok({ t: 'FShowBool' })
+      case 'FReadInt': return ok({ t: 'FReadInt' })
+      case 'FCount': return ok({ t: 'FCount' })
+      default: return fail('G1Shape', path, `unknown fn: "${v}"`)
+    }
+  }
+  const o = readObject(v, path)
+  if (!o.ok) return o
+  switch (o.value.t) {
+    case 'FProject': {
+      const field = readString(o.value.field, `${path}.field`)
+      if (!field.ok) return field
+      return ok({ t: 'FProject', field: field.value })
+    }
+    case 'FSort': {
+      const field = readString(o.value.field, `${path}.field`)
+      if (!field.ok) return field
+      const dir = o.value.dir === 'down' ? 'down' : 'up'
+      return ok({ t: 'FSort', field: field.value, dir })
+    }
+    case 'FFilter': {
+      return ok({ t: 'FFilter', pred: { field: '', to: { t: 'XLit', v: { t: 'VBool', b: true } } } })
+    }
+    default:
+      return fail('G1Shape', path, `unknown fn type: "${String(o.value.t)}"`)
+  }
+}
+
+function readAction(v: JsonValue, path: string): Result<ActionData> {
+  const o = readObject(v, path)
+  if (!o.ok) return o
+  const t = o.value.t
+  switch (t) {
+    case 'ASet': {
+      const cell = readId(o.value.cell, `${path}.cell`)
+      if (!cell.ok) return cell
+      const to = readLitVal(o.value.to, `${path}.to`)
+      if (!to.ok) return to
+      return ok({ t: 'ASet', cell: cell.value, to: to.value })
+    }
+    case 'AToggle':
+      return ok({ t: 'AToggle', path: { root: 'root', steps: [] } })
+    case 'AIncr': {
+      const cell = readId(o.value.cell, `${path}.cell`)
+      if (!cell.ok) return cell
+      return ok({ t: 'AIncr', cell: cell.value })
+    }
+    case 'AAppend': {
+      const list = readId(o.value.list, `${path}.list`)
+      if (!list.ok) return list
+      const seq = readId(o.value.seq, `${path}.seq`)
+      if (!seq.ok) return seq
+      return ok({ t: 'AAppend', list: list.value, seq: seq.value, fields: [] })
+    }
+    case 'ADrop': {
+      const list = readId(o.value.list, `${path}.list`)
+      if (!list.ok) return list
+      return ok({ t: 'ADrop', list: list.value, key: { t: 'XLit', v: { t: 'VStr', s: '' } } })
+    }
+    default:
+      return fail('G1Shape', path, `unknown action type: "${String(t)}"`)
+  }
+}
+
 function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<NodeKind> {
   const o = readObject(v, path)
   if (!o.ok) return o
@@ -174,7 +323,9 @@ function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<N
     case 'NButton': {
       const label = readString(o.value.label, `${path}.label`)
       if (!label.ok) return label
-      return ok({ t: 'NButton' as const, label: label.value, act: { t: 'AIncr' as const, cell: 'root' } })
+      const act = readAction(o.value.act, `${path}.act`)
+      if (!act.ok) return act
+      return ok({ t: 'NButton' as const, label: label.value, act: act.value })
     }
     case 'NInput': {
       const cell = readId(o.value.cell, `${path}.cell`)
