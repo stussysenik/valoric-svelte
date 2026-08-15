@@ -1,0 +1,289 @@
+// Parse — Gate 1 (shape) validation. Reads canonical JSON into an App.
+// Faithful port of kernel/ir/Parse.hx (Gate 1 only — Gate 2 deferred).
+
+import { JsonValue, parse as parseJson } from './canonical.js'
+import { fail, ok, type Result } from './refusal.js'
+import { type App, type Cell, type ChildEntry, type EdgeData, type NodeKind, type Source, type Ty, type Val } from './ir.js'
+
+const ID_RE = /^[a-z][a-z0-9-]{0,63}$/
+const DIRS = ['dh', 'dv'] as const
+const COLS = ['c2', 'c3', 'c4', 'c6'] as const
+
+export function parseApp(bytes: string): Result<App> {
+  let doc: JsonValue
+  try {
+    doc = parseJson(bytes)
+  } catch {
+    return fail('G1Shape', '$', 'malformed canonical document')
+  }
+  return readApp(doc)
+}
+
+function readApp(v: JsonValue): Result<App> {
+  const o = readObject(v, '$')
+  if (!o.ok) return o
+
+  const cells = readArray(o.value['cells'], 'cells', readCell)
+  if (!cells.ok) return cells
+
+  const edges = readArray(o.value['edges'], 'edges', readEdge)
+  if (!edges.ok) return edges
+
+  const cellTy = new Map<string, Ty>()
+  for (const c of cells.value) cellTy.set(c.id, c.ty)
+
+  const root = readNode(o.value['root'], 'root', cellTy)
+  if (!root.ok) return root
+
+  const version = readInt(o.value['v'], 'v')
+  if (!version.ok) return version
+
+  return ok({ v: version.value, cells: cells.value, edges: edges.value, root: root.value })
+}
+
+function readCell(v: JsonValue, path: string): Result<Cell> {
+  const o = readObject(v, path)
+  if (!o.ok) return o
+
+  const id = readId(o.value.id, `${path}.id`)
+  if (!id.ok) return id
+
+  const ty = readTy(o.value.ty, `${path}.ty`)
+  if (!ty.ok) return ty
+
+  const cell: Cell = { id: id.value, ty: ty.value }
+
+  if (o.value.init !== undefined) {
+    const init = readVal(o.value.init, `${path}.init`, ty.value)
+    if (!init.ok) return init
+    cell.init = init.value
+  }
+
+  return ok(cell)
+}
+
+function readEdge(v: JsonValue, path: string): Result<EdgeData> {
+  const o = readObject(v, path)
+  if (!o.ok) return o
+  const src = readSource(o.value.src, `${path}.src`)
+  if (!src.ok) return src
+  const dst = readString(o.value.dst, `${path}.dst`)
+  if (!dst.ok) return dst
+  return ok({ src: src.value, dst: dst.value })
+}
+
+function readSource(v: JsonValue, path: string): Result<Source> {
+  const s = readString(v, path)
+  if (!s.ok) return s
+  if (s.value.startsWith('.')) return ok({ t: 'SField', name: s.value.slice(1) })
+  if (ID_RE.test(s.value)) return ok({ t: 'SCell', id: s.value })
+  return fail('G1Shape', path, `invalid source: "${s.value}"`)
+}
+
+function readTy(v: JsonValue, path: string): Result<Ty> {
+  if (typeof v === 'string') {
+    switch (v) {
+      case 'int': return ok({ t: 'TInt' })
+      case 'str': return ok({ t: 'TStr' })
+      case 'bool': return ok({ t: 'TBool' })
+      default: return fail('G1Shape', path, `unknown type: "${v}"`)
+    }
+  }
+  const o = readObject(v, path)
+  if (!o.ok) return o
+  if (o.value.t === 'list') {
+    const ofR = readTy(o.value.of, `${path}.of`)
+    if (!ofR.ok) return ofR
+    return ok({ t: 'TList', of: ofR.value })
+  }
+  if (o.value.t === 'rec') {
+    const fields = readArray(o.value.fields, `${path}.fields`, (f, fp) => {
+      const fo = readObject(f, fp)
+      if (!fo.ok) return fo as never
+      const name = readString(fo.value.name, `${fp}.name`)
+      if (!name.ok) return name
+      const tyR = readTy(fo.value.ty, `${fp}.ty`)
+      if (!tyR.ok) return tyR
+      return ok({ name: name.value, ty: tyR.value })
+    })
+    if (!fields.ok) return fields
+    return ok({ t: 'TRec', fields: fields.value })
+  }
+  return fail('G1Shape', path, `unknown type: "${String(o.value.t)}"`)
+}
+
+function readVal(v: JsonValue, path: string, ty: Ty): Result<Val> {
+  switch (ty.t) {
+    case 'TInt': {
+      const r = readInt(v, path)
+      return r.ok ? ok({ t: 'VInt', i: r.value }) : r
+    }
+    case 'TStr': {
+      const r = readString(v, path)
+      return r.ok ? ok({ t: 'VStr', s: r.value }) : r
+    }
+    case 'TBool': {
+      const r = readBool(v, path)
+      return r.ok ? ok({ t: 'VBool', b: r.value }) : r
+    }
+    case 'TList': {
+      if (!Array.isArray(v)) return fail('G1Shape', path, 'expected array')
+      const items: Val[] = []
+      for (let i = 0; i < v.length; i++) {
+        const ir = readVal(v[i]!, `${path}[${i}]`, ty.of)
+        if (!ir.ok) return ir
+        items.push(ir.value)
+      }
+      return ok({ t: 'VList', of: ty.of, items })
+    }
+    case 'TRec': {
+      const o = readObject(v, path)
+      if (!o.ok) return o
+      const fields: Record<string, Val> = {}
+      for (const f of ty.fields) {
+        const fv = o.value[f.name]
+        if (fv === undefined) return fail('G1Shape', `${path}.${f.name}`, `missing field`)
+        const vr = readVal(fv, `${path}.${f.name}`, f.ty)
+        if (!vr.ok) return vr
+        fields[f.name] = vr.value
+      }
+      return ok({ t: 'VRec', fields })
+    }
+  }
+}
+
+function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<NodeKind> {
+  const o = readObject(v, path)
+  if (!o.ok) return o
+  const t = o.value.t
+  switch (t) {
+    case 'NStack': {
+      const dir = readEnum(o.value.dir, DIRS, `${path}.dir`)
+      if (!dir.ok) return dir
+      const gap = readString(o.value.gap, `${path}.gap`)
+      if (!gap.ok) return gap
+      const kids = readArray(o.value.kids, `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
+      if (!kids.ok) return kids
+      return ok({ t: 'NStack' as const, dir: dir.value, gap: gap.value as never, kids: kids.value })
+    }
+    case 'NText': {
+      const content = readString(o.value.content, `${path}.content`)
+      if (!content.ok) return content
+      return ok({ t: 'NText' as const, content: content.value })
+    }
+    case 'NButton': {
+      const label = readString(o.value.label, `${path}.label`)
+      if (!label.ok) return label
+      return ok({ t: 'NButton' as const, label: label.value, act: { t: 'AIncr' as const, cell: 'root' } })
+    }
+    case 'NInput': {
+      const cell = readId(o.value.cell, `${path}.cell`)
+      if (!cell.ok) return cell
+      const placeholder = readString(o.value.placeholder, `${path}.placeholder`)
+      if (!placeholder.ok) return placeholder
+      return ok({ t: 'NInput' as const, cell: cell.value, placeholder: placeholder.value })
+    }
+    case 'NEach': {
+      const src = readId(o.value.src, `${path}.src`)
+      if (!src.ok) return src
+      const kids = readArray(o.value.kids, `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
+      if (!kids.ok) return kids
+      return ok({ t: 'NEach' as const, src: src.value, kids: kids.value })
+    }
+    case 'NImg': {
+      const src = readString(o.value.src, `${path}.src`)
+      if (!src.ok) return src
+      const alt = readString(o.value.alt, `${path}.alt`)
+      if (!alt.ok) return alt
+      return ok({ t: 'NImg' as const, src: src.value, alt: alt.value })
+    }
+    case 'NScreen': {
+      const title = readString(o.value.title, `${path}.title`)
+      if (!title.ok) return title
+      const kids = readArray(o.value.kids, `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
+      if (!kids.ok) return kids
+      return ok({ t: 'NScreen' as const, title: title.value, kids: kids.value })
+    }
+    case 'NGrid': {
+      const cols = readEnum(o.value.cols, COLS, `${path}.cols`)
+      if (!cols.ok) return cols
+      const gap = readString(o.value.gap, `${path}.gap`)
+      if (!gap.ok) return gap
+      const kids = readArray(o.value.kids, `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
+      if (!kids.ok) return kids
+      return ok({ t: 'NGrid' as const, cols: cols.value, gap: gap.value as never, kids: kids.value })
+    }
+    case 'NCheckout': {
+      const handler = readString(o.value.handler, `${path}.handler`)
+      if (!handler.ok) return handler
+      return ok({ t: 'NCheckout' as const, handler: handler.value })
+    }
+    default:
+      return fail('G1Shape', path, `unknown node kind: "${String(t)}"`)
+  }
+}
+
+function readChildEntry(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<ChildEntry> {
+  const o = readObject(v, path)
+  if (!o.ok) return o
+  const id = readId(o.value.id, `${path}.id`)
+  if (!id.ok) return id
+  const pos = readString(o.value.pos, `${path}.pos`)
+  if (!pos.ok) return pos
+  const k = readNode(o.value.k, `${path}.k`, cellTy)
+  if (!k.ok) return k
+  return ok({ id: id.value, pos: pos.value, k: k.value })
+}
+
+// ---------------------------------------------------------------------------
+// Primitive readers.
+// ---------------------------------------------------------------------------
+
+function readObject(v: JsonValue, path: string): Result<Record<string, JsonValue>> {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) {
+    return fail('G1Shape', path, 'expected object')
+  }
+  return ok(v as Record<string, JsonValue>)
+}
+
+function readString(v: JsonValue, path: string): Result<string> {
+  if (typeof v !== 'string') return fail('G1Shape', path, `expected string, got ${typeof v}`)
+  return ok(v)
+}
+
+function readInt(v: JsonValue, path: string): Result<number> {
+  if (typeof v !== 'number' || !Number.isInteger(v)) {
+    return fail('G1Shape', path, `expected integer, got ${typeof v}`)
+  }
+  return ok(v)
+}
+
+function readBool(v: JsonValue, path: string): Result<boolean> {
+  if (typeof v !== 'boolean') return fail('G1Shape', path, `expected boolean, got ${typeof v}`)
+  return ok(v)
+}
+
+function readId(v: JsonValue, path: string): Result<string> {
+  const s = readString(v, path)
+  if (!s.ok) return s
+  if (!ID_RE.test(s.value)) return fail('G1Shape', path, `invalid id: "${s.value}"`)
+  return s
+}
+
+function readEnum<T extends readonly string[]>(v: JsonValue, values: T, path: string): Result<T[number]> {
+  const s = readString(v, path)
+  if (!s.ok) return s
+  if (!values.includes(s.value)) return fail('G1Shape', path, `expected [${values.join(', ')}], got "${s.value}"`)
+  return ok(s.value as T[number])
+}
+
+function readArray<T>(v: JsonValue, path: string, read: (item: JsonValue, path: string) => Result<T>): Result<T[]> {
+  if (!Array.isArray(v)) return fail('G1Shape', path, 'expected array')
+  const items: T[] = []
+  for (let i = 0; i < v.length; i++) {
+    const r = read(v[i]!, `${path}[${i}]`)
+    if (!r.ok) return r
+    items.push(r.value)
+  }
+  return ok(items)
+}
