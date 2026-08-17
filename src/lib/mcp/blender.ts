@@ -106,20 +106,20 @@ function computeNormals(positions: number[], indices: number[]): number[] {
   const normals = new Array(positions.length).fill(0)
 
   for (let i = 0; i < indices.length; i += 3) {
-    const i0 = indices[i] * 3
-    const i1 = indices[i + 1] * 3
-    const i2 = indices[i + 2] * 3
+    const i0 = indices[i]! * 3
+    const i1 = indices[i + 1]! * 3
+    const i2 = indices[i + 2]! * 3
 
-    const v0 = [positions[i0], positions[i0 + 1], positions[i0 + 2]]
-    const v1 = [positions[i1], positions[i1 + 1], positions[i1 + 2]]
-    const v2 = [positions[i2], positions[i2 + 1], positions[i2 + 2]]
+    const v0 = [positions[i0]!, positions[i0 + 1]!, positions[i0 + 2]!]
+    const v1 = [positions[i1]!, positions[i1 + 1]!, positions[i1 + 2]!]
+    const v2 = [positions[i2]!, positions[i2 + 1]!, positions[i2 + 2]!]
 
-    const e1 = [v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]]
-    const e2 = [v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2]]
+    const e1 = [v1[0]! - v0[0]!, v1[1]! - v0[1]!, v1[2]! - v0[2]!]
+    const e2 = [v2[0]! - v0[0]!, v2[1]! - v0[1]!, v2[2]! - v0[2]!]
 
-    const nx = e1[1] * e2[2] - e1[2] * e2[1]
-    const ny = e1[2] * e2[0] - e1[0] * e2[2]
-    const nz = e1[0] * e2[1] - e1[1] * e2[0]
+    const nx = e1[1]! * e2[2]! - e1[2]! * e2[1]!
+    const ny = e1[2]! * e2[0]! - e1[0]! * e2[2]!
+    const nz = e1[0]! * e2[1]! - e1[1]! * e2[0]!
 
     for (const idx of [i0, i1, i2]) {
       normals[idx] += nx

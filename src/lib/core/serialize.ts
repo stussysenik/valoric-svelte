@@ -60,15 +60,15 @@ function valToJson(v: Val): unknown {
 function exprToJson(e: unknown): unknown {
   const ex = e as { t: string }
   switch (ex.t) {
-    case 'XLit': return { t: 'XLit', v: valToJson((ex as { v: Val }).v) }
-    case 'XCell': return { t: 'XCell', c: (ex as { c: string }).c }
-    case 'XField': return { t: 'XField', name: (ex as { name: string }).name }
+    case 'XLit': return { t: 'XLit', v: valToJson((ex as unknown as { v: Val }).v) }
+    case 'XCell': return { t: 'XCell', c: (ex as unknown as { c: string }).c }
+    case 'XField': return { t: 'XField', name: (ex as unknown as { name: string }).name }
     case 'XBin': {
-      const b = ex as { op: string; l: unknown; r: unknown }
+      const b = ex as unknown as { op: string; l: unknown; r: unknown }
       return { t: 'XBin', op: b.op, l: exprToJson(b.l), r: exprToJson(b.r) }
     }
     case 'XFn': {
-      const f = ex as { f: string; of: unknown }
+      const f = ex as unknown as { f: string; of: unknown }
       return { t: 'XFn', f: f.f, of: exprToJson(f.of) }
     }
     default: return ex
@@ -101,15 +101,15 @@ function edgeToJson(e: EdgeData): unknown {
 
 function sourceToJson(s: unknown): string {
   const src = s as { t: string }
-  return src.t === 'SCell' ? (src as { id: string }).id : `.${(src as { name: string }).name}`
+  return src.t === 'SCell' ? (src as unknown as { id: string }).id : `.${(src as unknown as { name: string }).name}`
 }
 
 function actionToJson(a: unknown): unknown {
   const act = a as { t: string }
   switch (act.t) {
-    case 'ASet': return { t: 'ASet', cell: (act as { cell: string }).cell, to: valToJson((act as { to: Val }).to) }
+    case 'ASet': return { t: 'ASet', cell: (act as unknown as { cell: string }).cell, to: valToJson((act as unknown as { to: Val }).to) }
     case 'AToggle': return { t: 'AToggle' }
-    case 'AIncr': return { t: 'AIncr', cell: (act as { cell: string }).cell }
+    case 'AIncr': return { t: 'AIncr', cell: (act as unknown as { cell: string }).cell }
     default: return act
   }
 }

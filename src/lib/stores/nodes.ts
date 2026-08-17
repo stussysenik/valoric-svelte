@@ -107,7 +107,7 @@ function createNodeGraph() {
           const nid = queue.shift()!
           for (const e of Object.values(g.edges)) {
             if (e.from === nid && !levels[e.to]) {
-              levels[e.to] = levels[nid] + 1
+              levels[e.to] = levels[nid]! + 1
               queue.push(e.to)
             }
           }
