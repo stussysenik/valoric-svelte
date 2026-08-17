@@ -60,7 +60,7 @@ export class McpClient {
   /** List available tools from the MCP server. */
   async listTools(): Promise<McpTool[]> {
     const res = await this.request('tools/list', {})
-    const tools = res.result?.tools as JsonValue[]
+    const tools = (res.result as Record<string, JsonValue>)?.tools as JsonValue[]
     return (tools ?? []).map((t) => ({
       name: (t as Record<string, JsonValue>).name as string,
       description: (t as Record<string, JsonValue>).description as string,
@@ -80,7 +80,7 @@ export class McpClient {
   /** List available resources from the MCP server. */
   async listResources(): Promise<McpResource[]> {
     const res = await this.request('resources/list', {})
-    const resources = res.result?.resources as JsonValue[]
+    const resources = (res.result as Record<string, JsonValue>)?.resources as JsonValue[]
     return (resources ?? []).map((r) => ({
       uri: (r as Record<string, JsonValue>).uri as string,
       name: (r as Record<string, JsonValue>).name as string,

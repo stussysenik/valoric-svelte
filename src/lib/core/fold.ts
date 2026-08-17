@@ -59,7 +59,7 @@ function applyEvent(state: FoldState, e: ValoricEvent): void {
     case 'pointer': {
       // Pointer event: trigger an action.
       const p = e.p as { action: unknown }
-      applyAction(state, p.action)
+      applyAction(state, p.action as ActionData)
       break
     }
     case 'struct': {

@@ -1,11 +1,11 @@
 // Serialize — App → canonical JSON string. Deterministic: two equal Apps
 // produce byte-identical strings. Faithful port of kernel/ir/Ser.hx.
 
-import { serialize } from './canonical.js'
+import { serialize, type JsonValue } from './canonical.js'
 import { type App, type Cell, type ChildEntry, type EdgeData, type NodeKind, type Ty, type Val } from './ir.js'
 
 export function serializeApp(app: App): string {
-  return serialize(appToJson(app))
+  return serialize(appToJson(app) as JsonValue)
 }
 
 export function appToJson(app: App): unknown {

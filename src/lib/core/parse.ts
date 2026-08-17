@@ -175,7 +175,7 @@ function readVal(v: JsonValue, path: string, ty: Ty): Result<Val> {
       const wrapped = req(o.value, 't', path) === 'rec'
       const fieldMap = wrapped ? readObject(req(o.value, 'fields', path), `${path}.fields`) : ok(o)
       if (!fieldMap.ok) return fieldMap
-      const fieldObj = fieldMap.value
+      const fieldObj: Record<string, JsonValue> = fieldMap.value
       const fields: Record<string, Val> = {}
       for (const f of ty.fields) {
         const fv = fieldObj[f.name]
@@ -287,7 +287,7 @@ function readFn(v: JsonValue, path: string): Result<Fn> {
       return okAs<Fn>({ t: 'FFilter', pred: { field: '', to: { t: 'XLit', v: { t: 'VBool', b: true } } } })
     }
     default:
-      return fail('G1Shape', path, `unknown fn type: "${String(tR.value)}"`)
+      return fail('G1Shape', path, `unknown fn type: "${String(t)}"`)
   }
 }
 
@@ -333,7 +333,7 @@ function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<N
   const t = req(o.value, 't', path)
   switch (t) {
     case 'NStack': {
-      const dir = readEnum(req(o.value, 'dir', path), `${path}.dir`)
+      const dir = readEnum(req(o.value, 'dir', path), DIRS, `${path}.dir`)
       if (!dir.ok) return dir
       const gap = readString(req(o.value, 'gap', path), `${path}.gap`)
       if (!gap.ok) return gap
@@ -382,7 +382,7 @@ function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<N
       return okAs<NodeKind>({ t: 'NScreen', title: title.value, kids: kids.value })
     }
     case 'NGrid': {
-      const cols = readEnum(req(o.value, 'cols', path), `${path}.cols`)
+      const cols = readEnum(req(o.value, 'cols', path), COLS, `${path}.cols`)
       if (!cols.ok) return cols
       const gap = readString(req(o.value, 'gap', path), `${path}.gap`)
       if (!gap.ok) return gap

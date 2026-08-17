@@ -14,7 +14,7 @@
 import { parseApp } from '../core/parse.js'
 import type { Generated, Generator, Prompt } from './types.js'
 import { GenerationError } from './types.js'
-import { paradigmById } from './system-prompts.ts'
+import { paradigmById } from './system-prompts.js'
 
 export interface CerebrasOptions {
   /** Override the system prompt paradigm (defaults to the IR grammar). */

@@ -37,7 +37,7 @@ export class BlenderMcp {
 
   /** Get the current Blender scene (objects, transforms, geometry). */
   async getScene(): Promise<BlenderScene> {
-    const result = await this.client.callTool('get_scene', {}) as BlenderScene
+    const result = await this.client.callTool('get_scene', {}) as unknown as BlenderScene
     return result
   }
 

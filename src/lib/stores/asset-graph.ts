@@ -338,7 +338,7 @@ export const assetGraph = createAssetGraphStore()
 export const organizations: Readable<Organization[]> = derived([assetGraph], ([$g]) => $g.organizations)
 
 export const currentOrg: Readable<Organization | null> = derived([assetGraph], ([$g]) =>
-  $g.organizations.length > 0 ? $g.organizations[0] : null,
+  $g ? ($g.organizations.length > 0 ? $g.organizations[0]! : null) : null,
 )
 
 export function projectsForOrg(orgId: OrgId): Readable<Project[]> {

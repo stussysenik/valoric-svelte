@@ -1,6 +1,7 @@
 import { defineConfig, presetUno, presetTypography } from 'unocss'
+import type { UserConfig } from 'unocss'
 
-export default defineConfig({
+const config: UserConfig = {
   presets: [presetUno(), presetTypography()],
   theme: {
     colors: {
@@ -74,4 +75,6 @@ export default defineConfig({
       page: '4rem'
     }
   }
-})
+}
+
+export default defineConfig(config)

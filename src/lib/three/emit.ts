@@ -6,7 +6,8 @@
 // Pipeline:
 //   IR App → walk nodes → evaluate geometry fold → build SceneGraph → Three.js
 
-import { type App, type NodeKind, type FoldState } from '$core/ir.js'
+import { type App, type NodeKind } from '$core/ir.js'
+import { type FoldState } from '$core/fold.js'
 import { type SceneGraph, type MeshNode, type MaterialSpec, emptyScene, defaultMaterial, defaultCamera, defaultLight } from './scene.js'
 import { type Mesh, vec3 } from '$lib/geometry/types.js'
 import { tessellateSurface, nurbsCurveSample } from '$lib/geometry/nurbs.js'

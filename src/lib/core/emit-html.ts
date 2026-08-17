@@ -209,16 +209,7 @@ function emitGrid(node: Extract<NodeKind, { t: 'NGrid' }>, state: FoldState | nu
   const cols = node.cols === 'c2' ? 2 : node.cols === 'c3' ? 3 : node.cols === 'c4' ? 4 : 6
   const gap = spaceToGap(node.gap)
   const kids = node.kids.map((kid) => emitChild(kid, state)).join('\n')
-
-  // Detect if this is a pricing grid (3 cols, contains price-like content)
-  const isPricing = cols === 3 && kids.includes('$')
-
-  if (isPricing) {
-    return `  <section class="valoric-pricing-grid" style="gap: ${gap};">\n${kids}\n  </section>`
-  }
-
-  // Features grid
-  return `  <section class="valoric-features-grid" style="gap: ${gap};">\n${kids}\n  </section>`
+  return `  <section class="valoric-grid valoric-grid-c${cols}" style="gap: ${gap};">\n${kids}\n  </section>`
 }
 
 function emitCheckout(node: Extract<NodeKind, { t: 'NCheckout' }>): string {

@@ -71,7 +71,7 @@ function findRoot(graph: NodeGraph): string | null {
   const screen = Object.values(graph.nodes).find((n) => n.kind === 'screen')
   if (screen) return screen.id
   const ids = Object.keys(graph.nodes)
-  return ids.length > 0 ? ids[0] : null
+  return ids.length > 0 ? ids[0]! : null
 }
 
 /** Convert a node graph to a valid IR App. */

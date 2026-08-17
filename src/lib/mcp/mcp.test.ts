@@ -1,19 +1,20 @@
 // MCP client tests — prove the protocol layer works.
 
 import { describe, it, expect } from 'vitest'
-import { McpClient, InMemoryMcpTransport } from './client.js'
+import { McpClient, InMemoryMcpTransport, type McpResponse } from './client.js'
+import type { JsonValue } from '$core/canonical.js'
 import { BlenderMcp, meshToBlender, blenderToMesh } from './blender.js'
 
 /** Create a mock MCP server that responds to requests. */
 function createMockServer(handlers: Record<string, (params: unknown) => unknown>) {
-  const transport = new InMemoryMcpTransport(async (req) => {
+  const transport = new InMemoryMcpTransport(async (req): Promise<McpResponse> => {
     const handler = handlers[req.method]
     if (!handler) {
       return { jsonrpc: '2.0', id: req.id, error: { code: -32601, message: `unknown method: ${req.method}` } }
     }
     try {
       const result = handler(req.params ?? {})
-      return { jsonrpc: '2.0', id: req.id, result }
+      return { jsonrpc: '2.0', id: req.id, result: result as JsonValue }
     } catch (e) {
       return { jsonrpc: '2.0', id: req.id, error: { code: -32603, message: (e as Error).message } }
     }

@@ -16,10 +16,5 @@ export default defineConfig({
       $mcp: '/src/lib/mcp',
       $pages: '/src/lib/pages'
     }
-  },
-  test: {
-    globals: true,
-    environment: 'node',
-    include: ['tests/**/*.test.ts', 'src/**/*.test.ts']
-  }
+}
 })

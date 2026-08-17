@@ -63,7 +63,7 @@ export function initThreeScene(container: HTMLElement): ThreeRenderer {
           scene.add(new THREE.AmbientLight(light.color, light.intensity))
         } else if (light.type === 'directional') {
           const dl = new THREE.DirectionalLight(light.color, light.intensity)
-          dl.position.set(light.transform[12], light.transform[13], light.transform[14])
+          dl.position.set(light.transform[12]!, light.transform[13]!, light.transform[14]!)
           scene.add(dl)
         }
       }

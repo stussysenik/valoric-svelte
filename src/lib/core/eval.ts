@@ -1,7 +1,7 @@
 // Eval — expression evaluation and action application.
 // Faithful port of kernel/eval/Eval.hx (simplified for v0.1).
 
-import { type App, type Cell, type Expr, type Ty, type Val } from './ir.js'
+import { type App, type Cell, type Expr, type Fn, type Ty, type Val } from './ir.js'
 
 export interface Rt {
   readonly app: App
@@ -86,7 +86,7 @@ function evalBinFloat(op: string, l: number, r: number): Val {
   }
 }
 
-function evalFn(f: Expr extends { t: 'XFn'; f: infer F } ? F : never, arg: Val, _rt: Rt): Val {
+function evalFn(f: Fn, arg: Val, _rt: Rt): Val {
   switch (f.t) {
     case 'FIdStr':
     case 'FShowBool':

@@ -10,7 +10,7 @@
 
 import * as Y from 'yjs'
 import { IndexeddbPersistence } from 'y-indexeddb'
-import type { App, NodeKind, ChildEntry, Cell, EdgeData, Ty, Val } from '$core/ir.js'
+import type { App, NodeKind, ChildEntry, Cell, Cols, EdgeData, SpaceRank, Ty, Val } from '$core/ir.js'
 
 /**
  * CRDT document store for the Valoric IR.
@@ -109,13 +109,13 @@ export class YjsDocument {
   }
 
   private cellFromYMap(ymap: Y.Map<unknown>): Cell {
-    const cell: Cell = {
+    const cell: Record<string, unknown> = {
       id: ymap.get('id') as string,
       ty: JSON.parse(ymap.get('ty') as string),
     }
     if (ymap.has('init')) cell.init = JSON.parse(ymap.get('init') as string)
     if (ymap.has('from')) cell.from = JSON.parse(ymap.get('from') as string)
-    return cell
+    return cell as unknown as Cell
   }
 
   // ---------------------------------------------------------------------------
@@ -269,8 +269,8 @@ export class YjsDocument {
       case 'NGrid':
         return {
           t: 'NGrid',
-          cols: ymap.get('cols') as string,
-          gap: ymap.get('gap') as string,
+          cols: ymap.get('cols') as unknown as Cols,
+          gap: ymap.get('gap') as unknown as SpaceRank,
           kids: this.childEntriesFromYArray(ymap.get('kids') as Y.Array<Y.Map<unknown>>),
         }
       case 'NCheckout':

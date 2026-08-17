@@ -59,7 +59,8 @@ function saveToStorage(org: Org): void {
 }
 
 function createOrgStore() {
-  const { subscribe, set, update } = writable<Org>(loadFromStorage())
+  const store = writable<Org>(loadFromStorage())
+  const { subscribe, set, update } = store
 
   if (typeof localStorage !== 'undefined') {
     subscribe((org) => saveToStorage(org))
@@ -69,6 +70,7 @@ function createOrgStore() {
     subscribe,
     set,
     update,
+    store,
     /** Invite a member by email. Returns true if added, false if already exists. */
     inviteMember: (email: string, role: Role = 'editor') =>
       update((org) => {
@@ -97,7 +99,7 @@ function createOrgStore() {
     updateSettings: (changes: Partial<Pick<Org, 'name' | 'domain' | 'plan'>>) =>
       update((org) => ({ ...org, ...changes })),
     /** Seat count (used for billing). */
-    seatCount: derived([subscribe], ([$org]) => $org.members.length),
+    seatCount: derived(store, ($org) => $org.members.length),
   }
 }
 
