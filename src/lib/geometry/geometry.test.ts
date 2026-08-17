@@ -408,9 +408,9 @@ describe('mesh utilities', () => {
     const rotated = transformMesh(meshA, rotationYMatrix(Math.PI / 2))
     // The distance from origin should be preserved
     const orig = meshA.positions
-    const dist = Math.sqrt(orig[0] ** 2 + orig[1] ** 2 + orig[2] ** 2)
+    const dist = Math.sqrt(orig[0]! ** 2 + orig[1]! ** 2 + orig[2]! ** 2)
     const newDist = Math.sqrt(
-      rotated.positions[0] ** 2 + rotated.positions[1] ** 2 + rotated.positions[2] ** 2,
+      rotated.positions[0]! ** 2 + rotated.positions[1]! ** 2 + rotated.positions[2]! ** 2,
     )
     expect(newDist).toBeCloseTo(dist)
   })
