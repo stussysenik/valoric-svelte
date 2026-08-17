@@ -2,6 +2,7 @@
   import { selection } from '$stores/selection.js'
   import { document } from '$stores/document.js'
   import { history, dispatch } from '$stores/history.js'
+  import { status, STATUS_FLOW, canAdvance, canGoBack, nextActionLabel } from '$stores/status.js'
   import type { Val, Ty } from '$core/ir.js'
 
   let { selectedId } = $props<{
@@ -82,6 +83,29 @@
 <div class="property-panel">
   <div class="panel-header">Properties</div>
   <div class="panel-content">
+    <!-- Status workflow -->
+    <div class="section-title">Status</div>
+    <div class="status-row">
+      <span class="status-badge" style:color={STATUS_FLOW[$status].color}>
+        {STATUS_FLOW[$status].label}
+      </span>
+      <div class="status-actions">
+        {#if $canGoBack}
+          <button class="status-btn" onclick={() => status.reject()}>↩</button>
+        {/if}
+        {#if $canAdvance && $nextActionLabel}
+          <button class="status-btn primary" onclick={() => {
+            if ($status === 'draft') status.submit()
+            else if ($status === 'review') status.approve()
+            else if ($status === 'approved') status.ship()
+          }}>
+            {$nextActionLabel}
+          </button>
+        {/if}
+      </div>
+    </div>
+    <div class="divider"></div>
+
     {#if selectedCell}
       <div class="section-title">Selected Node</div>
       <div class="property-row">
@@ -280,5 +304,52 @@
     border-radius: 3px;
     font-family: 'SF Mono', ui-monospace, monospace;
     font-size: 0.7rem;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .status-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    background: #F5F5F5;
+  }
+
+  .status-actions {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+  }
+
+  .status-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    color: #575757;
+    background: #F5F5F5;
+    border: 1px solid #E0E0E0;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+
+  .status-btn:hover {
+    background: #EBEBEB;
+  }
+
+  .status-btn.primary {
+    color: #FFFFFF;
+    background: #5C7CFF;
+    border-color: #5C7CFF;
+    font-weight: 500;
+  }
+
+  .status-btn.primary:hover {
+    background: #4A6AE8;
   }
 </style>
