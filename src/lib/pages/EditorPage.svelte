@@ -13,7 +13,8 @@
   import { document } from '$stores/document.js'
   import { clear } from '$stores/history.js'
   import { graphToIr } from '$core/graph-to-ir.js'
-  import type { ActionData } from '$core/ir.js'
+  import { irToGraph } from '$core/ir-to-graph.js'
+  import type { ActionData, App } from '$core/ir.js'
 
   function handleAction(action: unknown, _nodeId: string) {
     const a = action as ActionData
@@ -50,6 +51,31 @@
       document.set(ir)
       clear()
       viewMode.set('visual')
+    }
+  }
+
+  function editInGraph() {
+    const ir = document.get() as App
+    if (ir && ir.root) {
+      const graph = irToGraph(ir)
+      // Update the node graph store by dispatching actions
+      nodeGraph.reset()
+      for (const node of Object.values(graph.nodes)) {
+        nodeGraph.addNode(node.kind, node.x, node.y, node.label)
+      }
+      // Create edges (need to map old IDs to new IDs)
+      const oldToNew: Record<string, string> = {}
+      const oldNodes = Object.keys(graph.nodes)
+      const newNodes = Object.keys($nodeGraph.nodes)
+      oldNodes.forEach((oldId, i) => {
+        if (newNodes[i]) oldToNew[oldId] = newNodes[i]
+      })
+      for (const edge of Object.values(graph.edges)) {
+        const from = oldToNew[edge.from]
+        const to = oldToNew[edge.to]
+        if (from && to) nodeGraph.addEdge(from, to)
+      }
+      viewMode.set('graph')
     }
   }
 
@@ -93,7 +119,12 @@
     {:else if $viewMode === 'code'}
       <Canvas onAction={handleAction} />
     {:else}
-      <Canvas onAction={handleAction} />
+      <div class="visual-pane">
+        <Canvas onAction={handleAction} />
+        <button class="btn-edit-graph" onclick={editInGraph} title="Visualize this IR in the graph editor">
+          ⬡ Edit in graph
+        </button>
+      </div>
     {/if}
     <PropertyPanel selectedId={$selection} />
   </div>
@@ -202,5 +233,33 @@
 
   .btn-generate:hover {
     background: #4A6AE8;
+  }
+
+  .visual-pane {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .btn-edit-graph {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #5C7CFF;
+    background: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 150ms ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .btn-edit-graph:hover {
+    background: #EDF5FF;
+    border-color: #5C7CFF;
   }
 </style>
