@@ -6,7 +6,7 @@
   import ThreeViewport from '$components/ThreeViewport.svelte'
   import BlenderPanel from '$components/BlenderPanel.svelte'
   import { selection } from '$stores/selection.js'
-  import { history } from '$stores/history.js'
+  import { history, dispatch } from '$stores/history.js'
   import { is3d } from '$stores/mode.js'
   import type { ActionData } from '$core/ir.js'
 
@@ -15,7 +15,7 @@
     if (a.t === 'AIncr') {
       const current = $history.cells[a.cell]
       if (current?.t === 'VInt') {
-        history.dispatch('pointer', {
+        dispatch('pointer', {
           action: a,
           cell: a.cell,
           from: current.i,
@@ -23,17 +23,17 @@
         })
       }
     } else if (a.t === 'ASet') {
-      history.dispatch('pointer', { action: a, cell: a.cell, to: a.to })
+      dispatch('pointer', { action: a, cell: a.cell, to: a.to })
     } else if (a.t === 'AToggle') {
       const current = $history.cells[a.path.root]
       if (current?.t === 'VBool') {
-        history.dispatch('pointer', { action: a, cell: a.path.root, to: { t: 'VBool', b: !current.b } })
+        dispatch('pointer', { action: a, cell: a.path.root, to: { t: 'VBool', b: !current.b } })
       }
     } else if (a.t === 'AAppend') {
       const list = $history.cells[a.list]
       if (list?.t === 'VList') {
         const newItem = { t: 'VRec' as const, fields: { text: { t: 'VStr' as const, s: 'New item' }, done: { t: 'VBool' as const, b: false } } }
-        history.dispatch('pointer', { action: a, cell: a.list, to: { t: 'VList', of: list.of, items: [...list.items, newItem] } })
+        dispatch('pointer', { action: a, cell: a.list, to: { t: 'VList', of: list.of, items: [...list.items, newItem] } })
       }
     }
   }

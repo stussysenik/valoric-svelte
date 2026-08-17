@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { RenderedNode } from '$core/emit.js'
+  import TreeNode from './TreeNode.svelte'
 
   let {
     node,

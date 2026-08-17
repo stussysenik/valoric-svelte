@@ -57,5 +57,8 @@ export function clear() {
   seq = 0
 }
 
+/** Read-only view of the current fold state (auto-subscribable). */
+export const history: Readable<FoldState> = state
+
 // Export for direct access if needed.
 export { events, past }

@@ -15,7 +15,7 @@
     onAction?: (action: unknown, nodeId: string) => void
   }>()
 
-  const rendered = $derived(emitNode($document.root, $history.state, $selection, 'root'))
+  const rendered = $derived(emitNode($document.root, $history, $selection, 'root'))
 
   function handleSelect(id: string) {
     selection.set(id)
@@ -32,11 +32,11 @@
 
 {#if $currentMesh.mesh}
   <div class="canvas-3d">
-    <ThreeViewport mesh={$currentMesh.mesh} color={$currentMesh.color} />
+    <ThreeViewport />
   </div>
 {:else if $isCode}
-  <CodeEditor source={irSource} on:change={(e) => {
-    const parsed = parseApp(e.detail)
+  <CodeEditor source={irSource} onChange={(value: string) => {
+    const parsed = parseApp(value)
     if (parsed.ok) document.set(parsed.value)
   }} />
 {:else}
