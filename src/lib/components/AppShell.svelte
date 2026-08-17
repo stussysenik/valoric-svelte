@@ -1,5 +1,6 @@
 <script lang="ts">
   import { router, sidebarRoutes, type Route } from '$lib/router.js'
+  import { org } from '$lib/org.js'
 
   let { children } = $props<{
     children?: import('svelte').Snippet
@@ -16,7 +17,10 @@
   <aside class="sidebar">
     <div class="sidebar-brand">
       <span class="brand-mark">V</span>
-      <span class="brand-name">Valoric</span>
+      <div class="brand-info">
+        <span class="brand-name">Valoric</span>
+        <span class="brand-org">{$org.name}</span>
+      </div>
     </div>
     <nav class="sidebar-nav">
       {#each sidebarRoutes as route}
@@ -79,10 +83,21 @@
     border-radius: 6px;
   }
 
+  .brand-info {
+    display: flex;
+    flex-direction: column;
+  }
+
   .brand-name {
     font-size: 1rem;
     font-weight: 600;
     color: #fff;
+  }
+
+  .brand-org {
+    font-size: 0.6875rem;
+    color: #8C8C8C;
+    font-weight: 400;
   }
 
   .sidebar-nav {

@@ -88,6 +88,9 @@
   })
 </script>
 
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   bind:this={surface}
   class="node-graph-canvas"
@@ -99,6 +102,7 @@
   onclick={handleCanvasClick}
   role="application"
   aria-label="Node graph canvas"
+  tabindex="-1"
 >
   <div class="canvas-layer" style:transform={$cameraTransform}>
     <!-- Grid background -->
