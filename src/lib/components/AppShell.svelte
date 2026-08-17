@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { router, sidebarRoutes, type Route } from '$lib/router.js'
+  import { router, currentRoute, sidebarRoutes, type Route } from '$lib/router.js'
   import { org } from '$lib/org.js'
 
   let { children } = $props<{
     children?: import('svelte').Snippet
   }>()
 
-  let currentRoute = $derived($router.current)
+  let activeRoute = $derived($currentRoute)
 
   function isActive(route: Route): boolean {
-    return currentRoute === route
+    return activeRoute === route
   }
 </script>
 

@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { billing, PLANS, monthlyCost, type Plan } from '$stores/billing.js'
+  import { billing, PLANS, type Plan } from '$stores/billing.js'
   import { org } from '$lib/org.js'
 
   let selectedPlan = $state<Plan>($billing.plan)
   let seats = $state(Math.max($org.members.length, $billing.seats))
 
-  const monthlyCost = $derived(billing.getMonthlyCost(selectedPlan, seats))
-  const annualCost = $derived(billing.getAnnualCost(selectedPlan, seats))
+  let monthlyCost = $derived(billing.getMonthlyCost(selectedPlan, seats))
+  let annualCost = $derived(billing.getAnnualCost(selectedPlan, seats))
 
   function handleUpgrade(plan: Plan) {
     selectedPlan = plan

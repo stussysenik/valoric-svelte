@@ -1,7 +1,7 @@
 // Hash-based router — no dependency, Svelte 5 runes.
 // Routes: #/ (landing), #/pricing, #/dashboard, #/editor, #/settings
 
-import { writable, derived } from 'svelte/store'
+import { writable, derived, type Readable } from 'svelte/store'
 
 export type Route = 'landing' | 'pricing' | 'dashboard' | 'editor' | 'billing' | 'settings'
 
@@ -51,3 +51,6 @@ function createRouter() {
 }
 
 export const router = createRouter()
+
+/** Derived store for the current route — use $currentRoute in templates. */
+export const currentRoute: Readable<Route> = router.current

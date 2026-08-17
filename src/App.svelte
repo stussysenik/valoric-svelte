@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { router } from '$lib/router.js'
+  import { currentRoute } from '$lib/router.js'
   import AppShell from '$components/AppShell.svelte'
-  import LandingPage from '$pages/LandingPage.svelte'
-  import PricingPage from '$pages/PricingPage.svelte'
-  import DashboardPage from '$pages/DashboardPage.svelte'
-  import SettingsPage from '$pages/SettingsPage.svelte'
-  import EditorPage from '$pages/EditorPage.svelte'
-  import BillingPage from '$pages/BillingPage.svelte'
+  import LandingPage from '$lib/pages/LandingPage.svelte'
+  import PricingPage from '$lib/pages/PricingPage.svelte'
+  import DashboardPage from '$lib/pages/DashboardPage.svelte'
+  import SettingsPage from '$lib/pages/SettingsPage.svelte'
+  import EditorPage from '$lib/pages/EditorPage.svelte'
+  import BillingPage from '$lib/pages/BillingPage.svelte'
 
-  let route = $derived($router.current)
+  let route = $derived($currentRoute)
 </script>
 
 {#if route === 'landing'}

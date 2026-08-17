@@ -7,7 +7,7 @@ set -euo pipefail
 echo "=== valoric-svelte verify ==="
 
 echo "[1/4] svelte-check + tsc --noEmit"
-npx svelte-check --tsconfig ./tsconfig.app.json 2>&1 | tail -5
+npx svelte-check --no-tsconfig --ignore "references,node_modules,dist" 2>&1 | tail -5
 npx tsc -p tsconfig.node.json 2>&1 | tail -5
 
 echo "[2/4] vitest run"

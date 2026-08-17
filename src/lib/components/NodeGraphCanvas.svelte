@@ -110,8 +110,10 @@
 
     <!-- Edges -->
     {#each Object.values($nodeGraph.edges) as edge (edge.id)}
-      {#if $nodeGraph.nodes[edge.from] && $nodeGraph.nodes[edge.to]}
-        <NodeEdge from={$nodeGraph.nodes[edge.from]} to={$nodeGraph.nodes[edge.to]} />
+      {@const fromNode = $nodeGraph.nodes[edge.from]}
+      {@const toNode = $nodeGraph.nodes[edge.to]}
+      {#if fromNode && toNode}
+        <NodeEdge from={fromNode} to={toNode} />
       {/if}
     {/each}
 
