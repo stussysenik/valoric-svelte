@@ -10,6 +10,9 @@
   import { history, dispatch } from '$stores/history.js'
   import { is3d, viewMode } from '$stores/mode.js'
   import { nodeGraph, type GraphNodeKind } from '$stores/nodes.js'
+  import { document } from '$stores/document.js'
+  import { clear } from '$stores/history.js'
+  import { graphToIr } from '$core/graph-to-ir.js'
   import type { ActionData } from '$core/ir.js'
 
   function handleAction(action: unknown, _nodeId: string) {
@@ -41,6 +44,15 @@
     nodeGraph.addNode(kind, x, y)
   }
 
+  function generateFromGraph() {
+    const ir = graphToIr($nodeGraph)
+    if (ir) {
+      document.set(ir)
+      clear()
+      viewMode.set('visual')
+    }
+  }
+
   const nodeKinds: { kind: GraphNodeKind; label: string; icon: string }[] = [
     { kind: 'screen', label: 'Screen', icon: '◻' },
     { kind: 'stack', label: 'Stack', icon: '▤' },
@@ -69,6 +81,11 @@
                 <span class="palette-label">{n.label}</span>
               </button>
             {/each}
+          </div>
+          <div class="palette-generate">
+            <button class="btn-generate" onclick={generateFromGraph}>
+              → Generate page
+            </button>
           </div>
         </aside>
         <NodeGraphCanvas />
@@ -162,5 +179,28 @@
     font-size: 0.8125rem;
     color: #141414;
     font-weight: 500;
+  }
+
+  .palette-generate {
+    padding: 0.75rem;
+    border-top: 1px solid #E0E0E0;
+    margin-top: auto;
+  }
+
+  .btn-generate {
+    width: 100%;
+    padding: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    background: #5C7CFF;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 150ms ease;
+  }
+
+  .btn-generate:hover {
+    background: #4A6AE8;
   }
 </style>
