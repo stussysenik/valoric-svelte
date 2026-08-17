@@ -4,6 +4,7 @@
   import { nodeGraph, selectedNodeId, type GraphNode as GraphNodeData } from '$stores/nodes.js'
   import { selection } from '$stores/selection.js'
   import GraphNode from './GraphNode.svelte'
+  import NodeEdge from './NodeEdge.svelte'
 
   let surface: HTMLDivElement
   let panning = false
@@ -84,6 +85,13 @@
     <!-- Grid background -->
     <div class="grid-bg"></div>
 
+    <!-- Edges -->
+    {#each Object.values($nodeGraph.edges) as edge (edge.id)}
+      {#if $nodeGraph.nodes[edge.from] && $nodeGraph.nodes[edge.to]}
+        <NodeEdge from={$nodeGraph.nodes[edge.from]} to={$nodeGraph.nodes[edge.to]} />
+      {/if}
+    {/each}
+
     <!-- Nodes -->
     {#each Object.values($nodeGraph.nodes) as node (node.id)}
       <GraphNode
@@ -96,6 +104,7 @@
 
   <!-- Zoom controls -->
   <div class="zoom-controls">
+    <button onclick={() => nodeGraph.autoLayout()} aria-label="Auto layout">⬡</button>
     <button onclick={() => camera.zoom(0.2)} aria-label="Zoom in">+</button>
     <button onclick={() => camera.zoom(-0.2)} aria-label="Zoom out">−</button>
     <button onclick={() => camera.reset()} aria-label="Reset view">⟲</button>

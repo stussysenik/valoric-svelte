@@ -7,7 +7,8 @@
     onChange?: (value: string) => void
   }>()
 
-  let editing = $derived(source ?? '')
+  // svelte-ignore state_referenced_locally
+  let editing = $state(source ?? '')
 
   function handleInput(e: Event) {
     const value = (e.target as HTMLTextAreaElement).value
