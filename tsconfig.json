@@ -20,7 +20,8 @@
       "$components/*": ["src/lib/components/*"],
       "$core/*": ["src/lib/core/*"],
       "$stores/*": ["src/lib/stores/*"],
-      "$templates/*": ["src/lib/templates/*"]
+      "$templates/*": ["src/lib/templates/*"],
+      "$pages/*": ["src/lib/pages/*"]
     }
   },
   "include": ["src/**/*", "tests/**/*"]
