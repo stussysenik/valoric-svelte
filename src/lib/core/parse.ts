@@ -36,19 +36,19 @@ function readApp(v: JsonValue): Result<App> {
   const o = readObject(v, '$')
   if (!o.ok) return o
 
-  const cells = readArray(o.value.cells, 'cells', readCell)
+  const cells = readArray(req(o.value, 'cells', '$'), 'cells', readCell)
   if (!cells.ok) return cells
 
-  const edges = readArray(o.value.edges, 'edges', readEdge)
+  const edges = readArray(req(o.value, 'edges', '$'), 'edges', readEdge)
   if (!edges.ok) return edges
 
   const cellTy = new Map<string, Ty>()
   for (const c of cells.value) cellTy.set(c.id, c.ty)
 
-  const root = readNode(o.value.root, 'root', cellTy)
+  const root = readNode(req(o.value, 'root', '$'), 'root', cellTy)
   if (!root.ok) return root
 
-  const version = readInt(o.value.v, 'v')
+  const version = readInt(req(o.value, 'v', '$'), 'v')
   if (!version.ok) return version
 
   return ok({ v: version.value, cells: cells.value, edges: edges.value, root: root.value })
@@ -175,9 +175,10 @@ function readVal(v: JsonValue, path: string, ty: Ty): Result<Val> {
       const wrapped = req(o.value, 't', path) === 'rec'
       const fieldMap = wrapped ? readObject(req(o.value, 'fields', path), `${path}.fields`) : ok(o)
       if (!fieldMap.ok) return fieldMap
+      const fieldObj = fieldMap.value
       const fields: Record<string, Val> = {}
       for (const f of ty.fields) {
-        const fv = fieldMap.value[f.name]
+        const fv = fieldObj[f.name]
         if (fv === undefined) return fail('G1Shape', `${path}.${f.name}`, `missing field`)
         const vr = readVal(fv, `${path}.${f.name}`, f.ty)
         if (!vr.ok) return vr
