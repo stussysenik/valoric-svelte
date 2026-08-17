@@ -1,0 +1,18 @@
+import { defineConfig } from 'vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+export default defineConfig({
+    plugins: [svelte()],
+    resolve: {
+        alias: {
+            $lib: '/src/lib',
+            $components: '/src/lib/components',
+            $core: '/src/lib/core',
+            $stores: '/src/lib/stores',
+            $templates: '/src/lib/templates',
+            $geometry: '/src/lib/geometry',
+            $three: '/src/lib/three',
+            $mcp: '/src/lib/mcp',
+            $pages: '/src/lib/pages'
+        }
+    }
+});

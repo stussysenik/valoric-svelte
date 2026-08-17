@@ -5,17 +5,16 @@
   import PromptPanel from '$lib/components/PromptPanel.svelte'
   import { router } from '$lib/router.js'
   import { document } from '$lib/stores/document.js'
+  import { editorMode, setEditorMode, type EditorViewMode } from '$lib/stores/view-system.js'
 
-  let mode = $state<'canvas' | 'code'>('canvas')
+  let activeMode = $derived($editorMode)
   let saved = $state(false)
 
-  function toggleMode() {
-    mode = mode === 'canvas' ? 'code' : 'canvas'
+  function handleModeChange(newMode: EditorViewMode) {
+    setEditorMode(newMode)
   }
 
   function save() {
-    // Already auto-persisted to localStorage on every edit.
-    // This is just visual feedback.
     saved = true
     setTimeout(() => saved = false, 1200)
   }
@@ -23,21 +22,21 @@
 
 <div class="flex flex-column h-100">
   <Toolbar
-    name="Untitled"
+    name="Marketing Landing Page"
     status="draft"
-    mode={mode}
+    mode={activeMode}
     onSave={save}
-    onMode={toggleMode}
+    onMode={handleModeChange}
     onBack={() => router.navigate('dashboard')}
   />
 
   <div class="flex flex-1 overflow-hidden">
-    <!-- Main canvas / preview -->
-    <div class="flex-1 flex flex-column">
-      <Canvas mode={mode} />
+    <!-- Main canvas / code / graph / IR -->
+    <div class="flex-1 flex flex-column overflow-hidden">
+      <Canvas mode={activeMode} />
     </div>
 
-    <!-- Right panel: properties + prompt -->
+    <!-- Right panel: properties + prompt (visible on desktop) -->
     <div class="dn db-l w-50 border-left border-paper-30 bg-white flex flex-column">
       <div class="flex-1 overflow-auto">
         <PropertyPanel />
@@ -50,7 +49,7 @@
 </div>
 
 {#if saved}
-  <div class="fixed bottom-4 right-4 bg-green-600 white pa2 br2 f7 shadow-lg">
-    Saved ✓
+  <div class="fixed bottom-4 right-4 bg-green-600 white pa2 br2 f7 shadow-lg z-50">
+    Saved to Local Ledger ✓
   </div>
 {/if}
