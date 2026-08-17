@@ -14,6 +14,7 @@
   import { clear } from '$stores/history.js'
   import { graphToIr } from '$core/graph-to-ir.js'
   import { irToGraph } from '$core/ir-to-graph.js'
+  import { exportHtml, exportDocument } from '$core/io.js'
   import type { ActionData, App } from '$core/ir.js'
 
   function handleAction(action: unknown, _nodeId: string) {
@@ -121,9 +122,14 @@
     {:else}
       <div class="visual-pane">
         <Canvas onAction={handleAction} />
-        <button class="btn-edit-graph" onclick={editInGraph} title="Visualize this IR in the graph editor">
-          ⬡ Edit in graph
-        </button>
+        <div class="visual-actions">
+          <button class="btn-edit-graph" onclick={editInGraph} title="Visualize this IR in the graph editor">
+            ⬡ Edit in graph
+          </button>
+          <button class="btn-export-html" onclick={() => exportHtml($document.root, $history)} title="Export as HTML">
+            ⬇ HTML
+          </button>
+        </div>
       </div>
     {/if}
     <PropertyPanel selectedId={$selection} />
@@ -261,5 +267,32 @@
   .btn-edit-graph:hover {
     background: #EDF5FF;
     border-color: #5C7CFF;
+  }
+
+  .visual-actions {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .btn-export-html {
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #575757;
+    background: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 150ms ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .btn-export-html:hover {
+    background: #F5F5F5;
+    border-color: #CFCFCF;
   }
 </style>
