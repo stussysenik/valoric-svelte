@@ -27,11 +27,11 @@ const STOP_WORDS = new Set([
 function extractProductName(text: string): string {
   // "called X" / "named X"
   const calledMatch = text.match(/(?:called|named)\s+([A-Z][a-zA-Z0-9]+)/)
-  if (calledMatch) return calledMatch[1]
+  if (calledMatch?.[1]) return calledMatch[1]
 
   // "for X" where X is capitalized
   const forMatch = text.match(/for\s+([A-Z][a-zA-Z0-9]+)/)
-  if (forMatch) return forMatch[1]
+  if (forMatch?.[1]) return forMatch[1]
 
   // First capitalized word that's not a stop word
   const words = text.split(/\s+/)
@@ -54,7 +54,7 @@ function extractFeatures(text: string): string[] {
 
   // "with X, Y, Z" or "showing X, Y, Z"
   const withMatch = text.match(/(?:with|showing|featuring|including)\s+(.+?)(?:\.|$)/i)
-  if (withMatch) {
+  if (withMatch?.[1]) {
     const items = withMatch[1].split(/,|\band\b/).map(s => s.trim()).filter(s => s.length > 2)
     if (items.length >= 2) {
       return items.slice(0, 6).map(capitalize)
@@ -63,7 +63,7 @@ function extractFeatures(text: string): string[] {
 
   // Comma-separated features after "features"
   const featMatch = text.match(/features?\s*:?\s*(.+?)(?:\.|$)/i)
-  if (featMatch) {
+  if (featMatch?.[1]) {
     const items = featMatch[1].split(/,|\band\b/).map(s => s.trim()).filter(s => s.length > 2)
     if (items.length >= 2) {
       return items.slice(0, 6).map(capitalize)
@@ -91,7 +91,7 @@ function generateTagline(productName: string, text: string): string {
 
   // If the prompt contains a tagline-like phrase after a dash or colon
   const taglineMatch = text.match(/[—:–-]\s*(.+?)(?:\.|$)/)
-  if (taglineMatch) return taglineMatch[1].trim()
+  if (taglineMatch?.[1]) return taglineMatch[1].trim()
 
   // Context-aware taglines
   if (lower.includes('piano') || lower.includes('music')) return 'Learn music, your way.'

@@ -15,7 +15,7 @@
 // CerebrasGenerator for live generation without touching any caller.
 
 import { serializeApp } from '../core/serialize.js'
-import type { App, ChildEntry } from '../core/ir.js'
+import type { App, NodeKind } from '../core/ir.js'
 import type { Generated, Generator, Prompt } from './types.js'
 import { extractEntities } from './extract.js'
 import { counterTemplate } from '../templates/counter.js'
@@ -50,100 +50,66 @@ function routeFor(text: string): App {
 // Dynamic landing page builder — turns extracted entities into IR.
 // ---------------------------------------------------------------------------
 
+function textNode(content: string): NodeKind {
+  return { t: 'NText', content }
+}
+
+function buttonNode(label: string): NodeKind {
+  return { t: 'NButton', label, act: { t: 'AIncr', cell: 'root' } }
+}
+
 function buildDynamicLanding(text: string): App {
   const e = extractEntities(text)
-  const kids: ChildEntry[] = []
 
   // Hero section
-  kids.push({
-    id: 'hero',
-    pos: 'a',
-    k: {
-      t: 'NStack',
-      dir: 'dv',
-      gap: 'between',
-      kids: [
-        { id: 'hero-title', pos: 'a', k: { t: 'NText', content: e.productName } },
-        { id: 'hero-tagline', pos: 'b', k: { t: 'NText', content: e.tagline } },
-        ...(e.hasCta
-          ? [{ id: 'hero-cta', pos: 'c', k: { t: 'NButton', label: 'Get Started Free', act: { t: 'AIncr', cell: 'root' } } }]
-          : []),
-      ],
-    },
-  })
+  const heroKids: NodeKind[] = [
+    textNode(e.productName),
+    textNode(e.tagline),
+  ]
+  if (e.hasCta) heroKids.push(buttonNode('Get Started Free'))
+
+  const kids: NodeKind[] = [
+    { t: 'NStack', dir: 'dv', gap: 'between', kids: heroKids.map((k, i) => ({ id: `hero-${i}`, pos: String.fromCharCode(97 + i), k })) },
+  ]
 
   // Features section
-  const featureKids: ChildEntry[] = e.features.map((f, i) => ({
-    id: `feat-${i}`,
-    pos: String.fromCharCode(97 + i),
-    k: {
-      t: 'NStack',
-      dir: 'dv',
-      gap: 'within',
+  if (e.features.length > 0) {
+    const cols: 'c2' | 'c3' = e.features.length >= 3 ? 'c3' : 'c2'
+    const featureKids = e.features.map((f) => ({
+      t: 'NStack' as const, dir: 'dv' as const, gap: 'within' as const,
       kids: [
-        { id: `feat-${i}-title`, pos: 'a', k: { t: 'NText', content: f } },
-        { id: `feat-${i}-desc`, pos: 'b', k: { t: 'NText', content: `Built-in, ready to use, easy to customize.` } },
+        { id: 'title', pos: 'a', k: textNode(f) },
+        { id: 'desc', pos: 'b', k: textNode('Built-in, ready to use, easy to customize.') },
       ],
-    },
-  }))
-
-  if (featureKids.length > 0) {
-    const cols = featureKids.length >= 3 ? 'c3' : featureKids.length >= 2 ? 'c2' : 'c2'
+    }))
     kids.push({
-      id: 'features',
-      pos: 'b',
-      k: { t: 'NGrid', cols, gap: 'between', kids: featureKids },
+      t: 'NGrid', cols, gap: 'between',
+      kids: featureKids.map((k, i) => ({ id: `feat-${i}`, pos: String.fromCharCode(97 + i), k })),
     })
   }
 
   // Pricing section (if requested)
   if (e.hasPricing) {
+    const priceCols: NodeKind[] = [
+      { t: 'NStack', dir: 'dv', gap: 'within', kids: [
+        { id: 'title', pos: 'a', k: textNode('Starter') },
+        { id: 'price', pos: 'b', k: textNode('$0/mo') },
+        { id: 'cta', pos: 'c', k: buttonNode('Start Free') },
+      ]},
+      { t: 'NStack', dir: 'dv', gap: 'within', kids: [
+        { id: 'title', pos: 'a', k: textNode('Pro') },
+        { id: 'price', pos: 'b', k: textNode('$29/mo') },
+        { id: 'cta', pos: 'c', k: buttonNode('Start Pro') },
+      ]},
+      { t: 'NStack', dir: 'dv', gap: 'within', kids: [
+        { id: 'title', pos: 'a', k: textNode('Business') },
+        { id: 'price', pos: 'b', k: textNode('$79/mo') },
+        { id: 'cta', pos: 'c', k: buttonNode('Contact Sales') },
+      ]},
+    ]
     kids.push({
-      id: 'pricing',
-      pos: 'c',
-      k: {
-        t: 'NGrid',
-        cols: 'c3',
-        gap: 'between',
-        kids: [
-          {
-            id: 'price-free',
-            pos: 'a',
-            k: {
-              t: 'NStack', dir: 'dv', gap: 'within',
-              kids: [
-                { id: 'price-free-title', pos: 'a', k: { t: 'NText', content: 'Starter' } },
-                { id: 'price-free-amount', pos: 'b', k: { t: 'NText', content: '$0/mo' } },
-                { id: 'price-free-cta', pos: 'c', k: { t: 'NButton', label: 'Start Free', act: { t: 'AIncr', cell: 'root' } } },
-              ],
-            },
-          },
-          {
-            id: 'price-pro',
-            pos: 'b',
-            k: {
-              t: 'NStack', dir: 'dv', gap: 'within',
-              kids: [
-                { id: 'price-pro-title', pos: 'a', k: { t: 'NText', content: 'Pro' } },
-                { id: 'price-pro-amount', pos: 'b', k: { t: 'NText', content: '$29/mo' } },
-                { id: 'price-pro-cta', pos: 'c', k: { t: 'NButton', label: 'Start Pro', act: { t: 'AIncr', cell: 'root' } } },
-              ],
-            },
-          },
-          {
-            id: 'price-biz',
-            pos: 'c',
-            k: {
-              t: 'NStack', dir: 'dv', gap: 'within',
-              kids: [
-                { id: 'price-biz-title', pos: 'a', k: { t: 'NText', content: 'Business' } },
-                { id: 'price-biz-amount', pos: 'b', k: { t: 'NText', content: '$79/mo' } },
-                { id: 'price-biz-cta', pos: 'c', k: { t: 'NButton', label: 'Contact Sales', act: { t: 'AIncr', cell: 'root' } } },
-              ],
-            },
-          },
-        ],
-      },
+      t: 'NGrid', cols: 'c3', gap: 'between',
+      kids: priceCols.map((k, i) => ({ id: `price-${i}`, pos: String.fromCharCode(97 + i), k })),
     })
   }
 
@@ -151,7 +117,7 @@ function buildDynamicLanding(text: string): App {
     v: 1,
     cells: [],
     edges: [],
-    root: { t: 'NScreen', title: e.productName, kids },
+    root: { t: 'NScreen', title: e.productName, kids: kids.map((k, i) => ({ id: `section-${i}`, pos: String.fromCharCode(97 + i), k })) },
   }
 }
 
