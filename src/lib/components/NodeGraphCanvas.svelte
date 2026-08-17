@@ -10,6 +10,8 @@
   let panning = false
   let lastX = 0
   let lastY = 0
+  let connectMode = false
+  let connectFrom: string | null = null
 
   function handleWheel(e: WheelEvent) {
     e.preventDefault()
@@ -53,8 +55,25 @@
   }
 
   function handleNodeSelect(id: string) {
-    nodeGraph.selectNode(id)
-    selection.set(id)
+    if (connectMode) {
+      if (connectFrom === null) {
+        connectFrom = id
+        nodeGraph.selectNode(id)
+      } else if (connectFrom !== id) {
+        nodeGraph.addEdge(connectFrom, id)
+        connectFrom = null
+        nodeGraph.selectNode(null)
+      }
+    } else {
+      nodeGraph.selectNode(id)
+      selection.set(id)
+    }
+  }
+
+  function toggleConnectMode() {
+    connectMode = !connectMode
+    connectFrom = null
+    nodeGraph.selectNode(null)
   }
 
   // Zoom to fit on mount
@@ -104,11 +123,23 @@
 
   <!-- Zoom controls -->
   <div class="zoom-controls">
+    <button class:active={connectMode} onclick={toggleConnectMode} aria-label="Connect nodes" title="Connect: click two nodes">⟶</button>
     <button onclick={() => nodeGraph.autoLayout()} aria-label="Auto layout">⬡</button>
     <button onclick={() => camera.zoom(0.2)} aria-label="Zoom in">+</button>
     <button onclick={() => camera.zoom(-0.2)} aria-label="Zoom out">−</button>
     <button onclick={() => camera.reset()} aria-label="Reset view">⟲</button>
   </div>
+
+  <!-- Connect mode hint -->
+  {#if connectMode}
+    <div class="connect-hint">
+      {#if connectFrom}
+        Click another node to connect
+      {:else}
+        Click a source node
+      {/if}
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -174,5 +205,25 @@
   .zoom-controls button:hover {
     background: #F5F5F5;
     border-color: #CFCFCF;
+  }
+
+  .zoom-controls button.active {
+    background: #EDF5FF;
+    color: #5C7CFF;
+    border-color: #5C7CFF;
+  }
+
+  .connect-hint {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #5C7CFF;
+    background: #EDF5FF;
+    border-radius: 999px;
+    pointer-events: none;
   }
 </style>
