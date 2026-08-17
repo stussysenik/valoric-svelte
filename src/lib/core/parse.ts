@@ -1,7 +1,7 @@
 // Parse — Gate 1 (shape) validation. Reads canonical JSON into an App.
 // Faithful port of kernel/ir/Parse.hx (Gate 1 only — Gate 2 deferred).
 
-import { parse as parseJson } from './canonical.js'
+import { parse as parseJson, type JsonValue } from './canonical.js'
 import { fail, ok, type Result } from './refusal.js'
 import {
   type App,
@@ -58,13 +58,13 @@ function readCell(v: JsonValue, path: string): Result<Cell> {
   const o = readObject(v, path)
   if (!o.ok) return o
 
-  const id = readId(o.value.id, `${path}.id`)
+  const id = readId(req(o.value, 'id', path), `${path}.id`)
   if (!id.ok) return id
 
-  const ty = readTy(o.value.ty, `${path}.ty`)
+  const ty = readTy(req(o.value, 'ty', path), `${path}.ty`)
   if (!ty.ok) return ty
 
-  const cell: Cell = { id: id.value, ty: ty.value }
+  const cell: { id: string; ty: Ty; init?: Val; from?: Expr } = { id: id.value, ty: ty.value }
 
   if (o.value.init !== undefined) {
     const init = readVal(o.value.init, `${path}.init`, ty.value)
@@ -72,15 +72,15 @@ function readCell(v: JsonValue, path: string): Result<Cell> {
     cell.init = init.value
   }
 
-  return ok(cell)
+  return ok(cell as Cell)
 }
 
 function readEdge(v: JsonValue, path: string): Result<EdgeData> {
   const o = readObject(v, path)
   if (!o.ok) return o
-  const src = readSource(o.value.src, `${path}.src`)
+  const src = readSource(req(o.value, 'src', path), `${path}.src`)
   if (!src.ok) return src
-  const dst = readString(o.value.dst, `${path}.dst`)
+  const dst = readString(req(o.value, 'dst', path), `${path}.dst`)
   if (!dst.ok) return dst
   return ok({ src: src.value, dst: dst.value })
 }
@@ -105,25 +105,26 @@ function readTy(v: JsonValue, path: string): Result<Ty> {
   }
   const o = readObject(v, path)
   if (!o.ok) return o
-  if (o.value.t === 'list') {
-    const ofR = readTy(o.value.of, `${path}.of`)
+  const t = req(o.value, 't', path)
+  if (t === 'list') {
+    const ofR = readTy(req(o.value, 'of', path), `${path}.of`)
     if (!ofR.ok) return ofR
     return ok({ t: 'TList', of: ofR.value })
   }
-  if (o.value.t === 'rec') {
-    const fields = readArray(o.value.fields, `${path}.fields`, (f, fp) => {
+  if (t === 'rec') {
+    const fields = readArray(req(o.value, 'fields', path), `${path}.fields`, (f: JsonValue, fp: string) => {
       const fo = readObject(f, fp)
       if (!fo.ok) return fo as never
-      const name = readString(fo.value.name, `${fp}.name`)
+      const name = readString(req(fo.value, 'name', fp), `${fp}.name`)
       if (!name.ok) return name
-      const tyR = readTy(fo.value.ty, `${fp}.ty`)
+      const tyR = readTy(req(fo.value, 'ty', fp), `${fp}.ty`)
       if (!tyR.ok) return tyR
       return ok({ name: name.value, ty: tyR.value })
     })
     if (!fields.ok) return fields
     return ok({ t: 'TRec', fields: fields.value })
   }
-  return fail('G1Shape', path, `unknown type: "${String(o.value.t)}"`)
+  return fail('G1Shape', path, `unknown type: "${String(t)}"`)
 }
 
 function readVal(v: JsonValue, path: string, ty: Ty): Result<Val> {
@@ -158,10 +159,10 @@ function readVal(v: JsonValue, path: string, ty: Ty): Result<Val> {
       // Wrapped self-describing form { t:'list', of, items }.
       const o = readObject(v, path)
       if (!o.ok) return o
-      if (o.value.t === 'list') {
-        const ofR = readTy(o.value.of, `${path}.of`)
+      if (req(o.value, 't', path) === 'list') {
+        const ofR = readTy(req(o.value, 'of', path), `${path}.of`)
         if (!ofR.ok) return ofR
-        const itemsR = readArray(o.value.items, `${path}.items`, (it, ip) => readVal(it, ip, ofR.value))
+        const itemsR = readArray(req(o.value, 'items', path), `${path}.items`, (it: JsonValue, ip: string) => readVal(it, ip, ofR.value))
         if (!itemsR.ok) return itemsR
         return ok({ t: 'VList', of: ofR.value, items: itemsR.value })
       }
@@ -171,8 +172,8 @@ function readVal(v: JsonValue, path: string, ty: Ty): Result<Val> {
       const o = readObject(v, path)
       if (!o.ok) return o
       // Raw form { name: val } or wrapped self-describing { t:'rec', fields:{ name: val } }.
-      const wrapped = o.value.t === 'rec'
-      const fieldMap = wrapped ? readObject(o.value.fields, `${path}.fields`) : o
+      const wrapped = req(o.value, 't', path) === 'rec'
+      const fieldMap = wrapped ? readObject(req(o.value, 'fields', path), `${path}.fields`) : ok(o)
       if (!fieldMap.ok) return fieldMap
       const fields: Record<string, Val> = {}
       for (const f of ty.fields) {
@@ -190,36 +191,37 @@ function readVal(v: JsonValue, path: string, ty: Ty): Result<Val> {
 function readExpr(v: JsonValue, path: string): Result<Expr> {
   const o = readObject(v, path)
   if (!o.ok) return o
-  const t = o.value.t
+  const tR = req(o.value, 't', path)
+  const t = req(o.value, 't', path)
   switch (t) {
     case 'XLit': {
-      const valR = readLitVal(o.value.v, `${path}.v`)
+      const valR = readLitVal(req(o.value, 'v', path), `${path}.v`)
       if (!valR.ok) return valR
       return ok({ t: 'XLit', v: valR.value })
     }
     case 'XCell': {
-      const c = readId(o.value.c, `${path}.c`)
+      const c = readId(req(o.value, 'c', path), `${path}.c`)
       if (!c.ok) return c
       return ok({ t: 'XCell', c: c.value })
     }
     case 'XField': {
-      const name = readString(o.value.name, `${path}.name`)
+      const name = readString(req(o.value, 'name', path), `${path}.name`)
       if (!name.ok) return name
       return ok({ t: 'XField', name: name.value })
     }
     case 'XBin': {
-      const op = readEnum(o.value.op, BINS, `${path}.op`)
+      const op = readEnum(req(o.value, 'op', path), BINS, `${path}.op`)
       if (!op.ok) return op
-      const lR = readExpr(o.value.l, `${path}.l`)
+      const lR = readExpr(req(o.value, 'l', path), `${path}.l`)
       if (!lR.ok) return lR
-      const rR = readExpr(o.value.r, `${path}.r`)
+      const rR = readExpr(req(o.value, 'r', path), `${path}.r`)
       if (!rR.ok) return rR
       return ok({ t: 'XBin', op: op.value, l: lR.value, r: rR.value })
     }
     case 'XFn': {
-      const fR = readFn(o.value.f, `${path}.f`)
+      const fR = readFn(req(o.value, 'f', path), `${path}.f`)
       if (!fR.ok) return fR
-      const ofR = readExpr(o.value.of, `${path}.of`)
+      const ofR = readExpr(req(o.value, 'of', path), `${path}.of`)
       if (!ofR.ok) return ofR
       return ok({ t: 'XFn', f: fR.value, of: ofR.value })
     }
@@ -243,11 +245,12 @@ function readLitVal(v: JsonValue, path: string): Result<Val> {
   }
   const o = readObject(v, path)
   if (!o.ok) return o
-  if (o.value.t === 'list') {
+  const t = req(o.value, 't', path)
+  if (t === 'list') {
     // typed list literal
     return ok({ t: 'VList', of: { t: 'TStr' }, items: [] })
   }
-  if (o.value.t === 'rec') {
+  if (t === 'rec') {
     return ok({ t: 'VRec', fields: {} })
   }
   return fail('G1Shape', path, `invalid literal value`)
@@ -267,54 +270,55 @@ function readFn(v: JsonValue, path: string): Result<Fn> {
   }
   const o = readObject(v, path)
   if (!o.ok) return o
-  switch (o.value.t) {
+  const t = req(o.value, 't', path)
+  switch (t) {
     case 'FProject': {
-      const field = readString(o.value.field, `${path}.field`)
+      const field = readString(req(o.value, 'field', path), `${path}.field`)
       if (!field.ok) return field
       return ok({ t: 'FProject', field: field.value })
     }
     case 'FSort': {
-      const field = readString(o.value.field, `${path}.field`)
+      const field = readString(req(o.value, 'field', path), `${path}.field`)
       if (!field.ok) return field
-      const dir = o.value.dir === 'down' ? 'down' : 'up'
+      const dir = req(o.value, 'dir', path) === 'down' ? 'down' : 'up'
       return ok({ t: 'FSort', field: field.value, dir })
     }
     case 'FFilter': {
       return ok({ t: 'FFilter', pred: { field: '', to: { t: 'XLit', v: { t: 'VBool', b: true } } } })
     }
     default:
-      return fail('G1Shape', path, `unknown fn type: "${String(o.value.t)}"`)
+      return fail('G1Shape', path, `unknown fn type: "${String(tR.value)}"`)
   }
 }
 
 function readAction(v: JsonValue, path: string): Result<ActionData> {
   const o = readObject(v, path)
   if (!o.ok) return o
-  const t = o.value.t
+  const t = req(o.value, 't', path)
   switch (t) {
     case 'ASet': {
-      const cell = readId(o.value.cell, `${path}.cell`)
+      const cell = readId(req(o.value, 'cell', path), `${path}.cell`)
       if (!cell.ok) return cell
-      const to = readLitVal(o.value.to, `${path}.to`)
+      const to = readLitVal(req(o.value, 'to', path), `${path}.to`)
       if (!to.ok) return to
       return ok({ t: 'ASet', cell: cell.value, to: to.value })
     }
     case 'AToggle':
       return ok({ t: 'AToggle', path: { root: 'root', steps: [] } })
     case 'AIncr': {
-      const cell = readId(o.value.cell, `${path}.cell`)
+      const cell = readId(req(o.value, 'cell', path), `${path}.cell`)
       if (!cell.ok) return cell
       return ok({ t: 'AIncr', cell: cell.value })
     }
     case 'AAppend': {
-      const list = readId(o.value.list, `${path}.list`)
+      const list = readId(req(o.value, 'list', path), `${path}.list`)
       if (!list.ok) return list
-      const seq = readId(o.value.seq, `${path}.seq`)
+      const seq = readId(req(o.value, 'seq', path), `${path}.seq`)
       if (!seq.ok) return seq
       return ok({ t: 'AAppend', list: list.value, seq: seq.value, fields: [] })
     }
     case 'ADrop': {
-      const list = readId(o.value.list, `${path}.list`)
+      const list = readId(req(o.value, 'list', path), `${path}.list`)
       if (!list.ok) return list
       return ok({ t: 'ADrop', list: list.value, key: { t: 'XLit', v: { t: 'VStr', s: '' } } })
     }
@@ -326,88 +330,88 @@ function readAction(v: JsonValue, path: string): Result<ActionData> {
 function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<NodeKind> {
   const o = readObject(v, path)
   if (!o.ok) return o
-  const t = o.value.t
+  const t = req(o.value, 't', path)
   switch (t) {
     case 'NStack': {
-      const dir = readEnum(o.value.dir, DIRS, `${path}.dir`)
+      const dir = readEnum(req(o.value, 'dir', path), `${path}.dir`)
       if (!dir.ok) return dir
-      const gap = readString(o.value.gap, `${path}.gap`)
+      const gap = readString(req(o.value, 'gap', path), `${path}.gap`)
       if (!gap.ok) return gap
-      const kids = readArray(o.value.kids, `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
+      const kids = readArray(req(o.value, 'kids', path), `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
       if (!kids.ok) return kids
       return ok({ t: 'NStack' as const, dir: dir.value, gap: gap.value as never, kids: kids.value })
     }
     case 'NText': {
-      const content = readString(o.value.content, `${path}.content`)
+      const content = readString(req(o.value, 'content', path), `${path}.content`)
       if (!content.ok) return content
       return ok({ t: 'NText' as const, content: content.value })
     }
     case 'NButton': {
-      const label = readString(o.value.label, `${path}.label`)
+      const label = readString(req(o.value, 'label', path), `${path}.label`)
       if (!label.ok) return label
-      const act = readAction(o.value.act, `${path}.act`)
+      const act = readAction(req(o.value, 'act', path), `${path}.act`)
       if (!act.ok) return act
       return ok({ t: 'NButton' as const, label: label.value, act: act.value })
     }
     case 'NInput': {
-      const cell = readId(o.value.cell, `${path}.cell`)
+      const cell = readId(req(o.value, 'cell', path), `${path}.cell`)
       if (!cell.ok) return cell
-      const placeholder = readString(o.value.placeholder, `${path}.placeholder`)
+      const placeholder = readString(req(o.value, 'placeholder', path), `${path}.placeholder`)
       if (!placeholder.ok) return placeholder
       return ok({ t: 'NInput' as const, cell: cell.value, placeholder: placeholder.value })
     }
     case 'NEach': {
-      const src = readId(o.value.src, `${path}.src`)
+      const src = readId(req(o.value, 'src', path), `${path}.src`)
       if (!src.ok) return src
-      const kids = readArray(o.value.kids, `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
+      const kids = readArray(req(o.value, 'kids', path), `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
       if (!kids.ok) return kids
       return ok({ t: 'NEach' as const, src: src.value, kids: kids.value })
     }
     case 'NImg': {
-      const src = readString(o.value.src, `${path}.src`)
+      const src = readString(req(o.value, 'src', path), `${path}.src`)
       if (!src.ok) return src
-      const alt = readString(o.value.alt, `${path}.alt`)
+      const alt = readString(req(o.value, 'alt', path), `${path}.alt`)
       if (!alt.ok) return alt
       return ok({ t: 'NImg' as const, src: src.value, alt: alt.value })
     }
     case 'NScreen': {
-      const title = readString(o.value.title, `${path}.title`)
+      const title = readString(req(o.value, 'title', path), `${path}.title`)
       if (!title.ok) return title
-      const kids = readArray(o.value.kids, `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
+      const kids = readArray(req(o.value, 'kids', path), `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
       if (!kids.ok) return kids
       return ok({ t: 'NScreen' as const, title: title.value, kids: kids.value })
     }
     case 'NGrid': {
-      const cols = readEnum(o.value.cols, COLS, `${path}.cols`)
+      const cols = readEnum(req(o.value, 'cols', path), `${path}.cols`)
       if (!cols.ok) return cols
-      const gap = readString(o.value.gap, `${path}.gap`)
+      const gap = readString(req(o.value, 'gap', path), `${path}.gap`)
       if (!gap.ok) return gap
-      const kids = readArray(o.value.kids, `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
+      const kids = readArray(req(o.value, 'kids', path), `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
       if (!kids.ok) return kids
       return ok({ t: 'NGrid' as const, cols: cols.value, gap: gap.value as never, kids: kids.value })
     }
     case 'NCheckout': {
-      const handler = readString(o.value.handler, `${path}.handler`)
+      const handler = readString(req(o.value, 'handler', path), `${path}.handler`)
       if (!handler.ok) return handler
       return ok({ t: 'NCheckout' as const, handler: handler.value })
     }
     case 'NPath': {
-      const degree = readInt(o.value.degree, `${path}.degree`)
+      const degree = readInt(req(o.value, 'degree', path), `${path}.degree`)
       if (!degree.ok) return degree
-      const from = readExpr(o.value.from, `${path}.from`)
+      const from = readExpr(req(o.value, 'from', path), `${path}.from`)
       if (!from.ok) return from
       return ok({ t: 'NPath' as const, degree: degree.value, from: from.value })
     }
     case 'NSurface': {
-      const degreeU = readInt(o.value.degreeU, `${path}.degreeU`)
+      const degreeU = readInt(req(o.value, 'degreeU', path), `${path}.degreeU`)
       if (!degreeU.ok) return degreeU
-      const degreeV = readInt(o.value.degreeV, `${path}.degreeV`)
+      const degreeV = readInt(req(o.value, 'degreeV', path), `${path}.degreeV`)
       if (!degreeV.ok) return degreeV
-      const knotsU = readArray(o.value.knotsU, `${path}.knotsU`, (item, itemPath) => readFloat(item, itemPath))
+      const knotsU = readArray(req(o.value, 'knotsU', path), `${path}.knotsU`, (item, itemPath) => readFloat(item, itemPath))
       if (!knotsU.ok) return knotsU
-      const knotsV = readArray(o.value.knotsV, `${path}.knotsV`, (item, itemPath) => readFloat(item, itemPath))
+      const knotsV = readArray(req(o.value, 'knotsV', path), `${path}.knotsV`, (item, itemPath) => readFloat(item, itemPath))
       if (!knotsV.ok) return knotsV
-      const from = readExpr(o.value.from, `${path}.from`)
+      const from = readExpr(req(o.value, 'from', path), `${path}.from`)
       if (!from.ok) return from
       return ok({ t: 'NSurface' as const, degreeU: degreeU.value, degreeV: degreeV.value, knotsU: knotsU.value, knotsV: knotsV.value, from: from.value })
     }
@@ -419,11 +423,11 @@ function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<N
 function readChildEntry(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<ChildEntry> {
   const o = readObject(v, path)
   if (!o.ok) return o
-  const id = readId(o.value.id, `${path}.id`)
+  const id = readId(req(o.value, 'id', path), `${path}.id`)
   if (!id.ok) return id
-  const pos = readString(o.value.pos, `${path}.pos`)
+  const pos = readString(req(o.value, 'pos', path), `${path}.pos`)
   if (!pos.ok) return pos
-  const k = readNode(o.value.k, `${path}.k`, cellTy)
+  const k = readNode(req(o.value, 'k', path), `${path}.k`, cellTy)
   if (!k.ok) return k
   return ok({ id: id.value, pos: pos.value, k: k.value })
 }
@@ -484,4 +488,10 @@ function readArray<T>(v: JsonValue, path: string, read: (item: JsonValue, path: 
     items.push(r.value)
   }
   return ok(items)
+}
+
+// Access an object property with non-null assertion. The downstream reader
+// validates the value — this just narrows `JsonValue | undefined` to `JsonValue`.
+function req(obj: Record<string, JsonValue>, key: string, _path: string): JsonValue {
+  return obj[key]!
 }

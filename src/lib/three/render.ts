@@ -5,7 +5,7 @@
 // stay dependency-free and testable in Node.js.
 
 import { type SceneGraph } from './scene.js'
-import type { Mesh, Light, Camera, MaterialSpec } from './scene.js'
+import type { MeshNode, LightNode, CameraNode, MaterialSpec } from './scene.js'
 
 /** Three.js renderer handle. */
 export interface ThreeRenderer {

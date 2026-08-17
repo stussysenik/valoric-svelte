@@ -12,7 +12,8 @@
 // .env.local is gitignored, so the secret never reaches the repo.
 
 import { parseApp } from '../core/parse.js'
-import type { Generated, Generator, GenerationError, Prompt } from './types.js'
+import type { Generated, Generator, Prompt } from './types.js'
+import { GenerationError } from './types.js'
 import { paradigmById } from './system-prompts.ts'
 
 export interface CerebrasOptions {

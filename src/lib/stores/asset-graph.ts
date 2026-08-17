@@ -22,7 +22,7 @@ import type {
   LibraryId,
   Library,
   Feedback,
-} from './asset-graph.js'
+} from '../core/asset-graph.js'
 
 const STORAGE_KEY = 'valoric-asset-graph'
 

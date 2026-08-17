@@ -4,7 +4,7 @@
 //
 // Faithful to kernel/emit/Emit.hx and valoric-flutter/lib/src/emit/emit.dart.
 
-import type { NodeKind, ChildEntry, Val } from '$core/emit.js'
+import type { NodeKind, ChildEntry, Val } from './ir.js'
 import type { FoldState } from './fold.js'
 
 // A rendered node is a Svelte component descriptor.
