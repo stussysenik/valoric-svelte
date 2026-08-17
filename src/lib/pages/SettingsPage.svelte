@@ -6,12 +6,12 @@
     <section class="settings-card">
       <h3>Account</h3>
       <div class="field">
-        <label>Email</label>
-        <input type="email" value="you@team.dev" readonly />
+        <label for="email">Email</label>
+        <input id="email" type="email" value="you@team.dev" readonly />
       </div>
       <div class="field">
-        <label>Display name</label>
-        <input type="text" value="You" />
+        <label for="display">Display name</label>
+        <input id="display" type="text" value="You" />
       </div>
       <button class="btn-save">Save</button>
     </section>

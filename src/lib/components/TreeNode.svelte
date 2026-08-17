@@ -41,14 +41,14 @@
   }
 </script>
 
-<!-- svelte-ignore a11y-click-events-have-key-events -->
+<!-- svelte-ignore a11y_click_events_have_key_events -->
 <svelte:element
   this={node.tag}
   class={node.classes.join(' ')}
   style={styleStr}
   {...node.props}
-  on:click={node.tag === 'button' ? handleButtonClick : handleClick}
-  on:input={node.tag === 'input' ? handleInput : undefined}
+  onclick={node.tag === 'button' ? handleButtonClick : handleClick}
+  oninput={node.tag === 'input' ? handleInput : undefined}
 >
   {#each node.children as child, i}
     <TreeNode

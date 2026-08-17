@@ -7,7 +7,7 @@
     onChange?: (value: string) => void
   }>()
 
-  let editing = $state(source)
+  let editing = $derived(source ?? '')
 
   function handleInput(e: Event) {
     const value = (e.target as HTMLTextAreaElement).value

@@ -40,7 +40,8 @@
     if (parsed.ok) document.set(parsed.value)
   }} />
 {:else}
-  <div class="canvas" onclick={() => selection.set(null)}>
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <div class="canvas" role="button" tabindex="0" onclick={() => selection.set(null)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') selection.set(null) }}>
     <div class="canvas-inner">
       <Node node={rendered} onSelect={handleSelect} selectedId={$selection} nodeId="root" />
     </div>
