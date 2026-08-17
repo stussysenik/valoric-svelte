@@ -35,19 +35,19 @@
   }
 
   const kindColors: Record<string, string> = {
-    screen: '#5C7CFF',
+    screen: '#0D82F5',
     stack: '#14AE5C',
     text: '#8C8C8C',
-    button: '#FFB800',
+    button: '#E8A200',
     input: '#0D82F5',
     grid: '#9C27B0',
-    image: '#FF6B6B',
+    image: '#E5484D',
   }
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
-  class="graph-node"
+  class="graph-node absolute bg-white br3 pa2 pointer"
   class:selected={node.selected}
   style:left="{node.x}px"
   style:top="{node.y}px"
@@ -58,60 +58,30 @@
   role="button"
   tabindex="0"
 >
-  <div class="node-header">
-    <span class="node-kind">{node.kind}</span>
+  <div class="flex items-center mb1">
+    <span class="f7 fw6 ttc" style:color="var(--kind-color, #8C8C8C)">{node.kind}</span>
   </div>
-  <div class="node-label">{node.label}</div>
+  <div class="f6 fw5 ink-100 truncate">{node.label}</div>
 </div>
 
 <svelte:window onmousemove={handleMouseMove} onmouseup={handleMouseUp} />
 
 <style>
   .graph-node {
-    position: absolute;
-    background: #FFFFFF;
     border: 2px solid #E0E0E0;
     border-left: 4px solid var(--kind-color, #8C8C8C);
-    border-radius: 8px;
-    padding: 0.625rem 0.875rem;
-    cursor: grab;
     transition: box-shadow 150ms ease, border-color 150ms ease;
     user-select: none;
+    cursor: grab;
   }
-
   .graph-node:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   }
-
   .graph-node:active {
     cursor: grabbing;
   }
-
   .graph-node.selected {
-    border-color: #5C7CFF;
-    box-shadow: 0 0 0 3px rgba(92, 124, 255, 0.15);
-  }
-
-  .node-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 0.25rem;
-  }
-
-  .node-kind {
-    font-size: 0.625rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--kind-color, #8C8C8C);
-  }
-
-  .node-label {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: #141414;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    border-color: #0D82F5;
+    box-shadow: 0 0 0 3px rgba(13, 130, 245, 0.15);
   }
 </style>

@@ -31,15 +31,4 @@
   })
 </script>
 
-<div bind:this={container} class="three-viewport"></div>
-
-<style>
-  .three-viewport {
-    width: 100%;
-    height: 100%;
-    min-height: 400px;
-    background: #1a1a1a;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-</style>
+<div bind:this={container} class="three-viewport w-100 h-100 min-h4 bg-ink-100 br2 overflow-hidden"></div>

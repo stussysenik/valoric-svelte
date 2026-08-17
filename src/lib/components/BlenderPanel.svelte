@@ -38,82 +38,23 @@
   }
 </script>
 
-<div class="blender-panel">
-  <div class="panel-header">
-    <span class="panel-title">Blender</span>
-    <span class="status" class:connected={connected}>{status}</span>
+<div class="pa3 bg-white bt b--paper-30">
+  <div class="flex items-center justify-between mb2">
+    <span class="f6 fw6">Blender</span>
+    <span class="f7" class:green-60={connected} class:ink-50={!connected}>{status}</span>
   </div>
 
-  <div class="panel-body">
-    <input bind:value={blenderUrl} placeholder="Blender MCP URL" disabled={connected || connecting} />
+  <div class="flex items-center gap2">
+    <input bind:value={blenderUrl} placeholder="Blender MCP URL" disabled={connected || connecting} class="flex-1 pa2 f6 ba b--paper-40 br2 bg-paper-20 outline-0" />
 
     {#if !connected}
-      <button onclick={connect} disabled={connecting}>
+      <button onclick={connect} disabled={connecting} class="pa2 br2 bn f6 pointer white bg-blue-60 hover-bg-blue-70">
         {connecting ? '...' : 'Connect'}
       </button>
     {:else}
-      <button onclick={disconnect}>Disconnect</button>
-      <button onclick={exportToBlender}>Export to Blender</button>
-      <button onclick={importFromBlender}>Import from Blender</button>
+      <button onclick={disconnect} class="pa2 br2 bn f6 pointer bg-paper-20 hover-bg-paper-30">Disconnect</button>
+      <button onclick={exportToBlender} class="pa2 br2 bn f6 pointer bg-paper-20 hover-bg-paper-30">Export</button>
+      <button onclick={importFromBlender} class="pa2 br2 bn f6 pointer bg-paper-20 hover-bg-paper-30">Import</button>
     {/if}
   </div>
 </div>
-
-<style>
-  .blender-panel {
-    padding: 0.75rem 1rem;
-    background: #FFFFFF;
-    border-top: 1px solid #E0E0E0;
-  }
-  .panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.5rem;
-  }
-  .panel-title {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #141414;
-  }
-  .status {
-    font-size: 0.75rem;
-    color: #8C8C8C;
-  }
-  .status.connected {
-    color: #14AE5C;
-  }
-  .panel-body {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-  }
-  input {
-    flex: 1;
-    padding: 0.4rem 0.6rem;
-    font-size: 0.8rem;
-    border: 1px solid #E0E0E0;
-    border-radius: 4px;
-    outline: none;
-  }
-  input:focus {
-    border-color: #5C7CFF;
-  }
-  button {
-    padding: 0.4rem 0.8rem;
-    font-size: 0.8rem;
-    color: #FFFFFF;
-    background: #5C7CFF;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  button:hover:not(:disabled) {
-    background: #4A6AE8;
-  }
-  button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-</style>

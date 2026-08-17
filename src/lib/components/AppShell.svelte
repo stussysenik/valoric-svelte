@@ -7,148 +7,88 @@
   }>()
 
   let activeRoute = $derived($currentRoute)
+  let sidebarOpen = $state(false)
 
   function isActive(route: Route): boolean {
     return activeRoute === route
   }
+
+  function navigate(route: Route) {
+    router.navigate(route)
+    sidebarOpen = false
+  }
 </script>
 
-<div class="app-shell">
-  <aside class="sidebar">
-    <div class="sidebar-brand">
-      <span class="brand-mark">V</span>
-      <div class="brand-info">
-        <span class="brand-name">Valoric</span>
-        <span class="brand-org">{$org.name}</span>
+<!-- Mobile header -->
+<header class="db dn-l fixed top-0 left-0 right-0 bg-ink-100 pa3 flex items-center justify-between z-10">
+  <div class="flex items-center">
+    <span class="white f4 fw6">V</span>
+    <span class="white f6 ml2">{$org.name}</span>
+  </div>
+  <button
+    class="bg-transparent white bn f4 pointer"
+    onclick={() => sidebarOpen = !sidebarOpen}
+    aria-label="Toggle menu"
+  >
+    ☰
+  </button>
+</header>
+
+<!-- Mobile overlay -->
+{#if sidebarOpen}
+  <button
+    class="fixed top-0 left-0 right-0 bottom-0 bg-black-50 z-20 dn-l bn"
+    onclick={() => sidebarOpen = false}
+    aria-label="Close menu"
+  ></button>
+{/if}
+
+<div class="flex min-vh-100">
+  <!-- Sidebar -->
+  <aside
+    class="bg-ink-100 w-100 w-50-l fixed-l top-0 left-0 bottom-0 flex flex-column z-30"
+    class:dn={!sidebarOpen}
+    class:db-l={true}
+  >
+    <!-- Brand -->
+    <div class="pa3 bb b--white-10 flex items-center">
+      <span class="white f3 fw6">V</span>
+      <div class="ml3">
+        <div class="white f5 fw6">Valoric</div>
+        <div class="ink-50 f7">{$org.name}</div>
       </div>
     </div>
-    <nav class="sidebar-nav">
+
+    <!-- Nav -->
+    <nav class="flex-1 pa2">
       {#each sidebarRoutes as route}
         <button
-          class="nav-item"
-          class:active={isActive(route.id)}
-          onclick={() => router.navigate(route.id)}
+          class="w-100 tl pa2 br2 bn bg-transparent f6 pointer flex items-center"
+          class:white={isActive(route.id)}
+          class:o-60={!isActive(route.id)}
+          class:hover-bg-white-10={!isActive(route.id)}
+          onclick={() => navigate(route.id)}
         >
-          <span class="nav-icon">{route.icon}</span>
-          <span class="nav-label">{route.label}</span>
+          <span class="f5 mr2">{route.icon}</span>
+          {route.label}
         </button>
       {/each}
     </nav>
-    <div class="sidebar-footer">
-      <button class="nav-item" onclick={() => router.navigate('landing')}>
-        <span class="nav-icon">↗</span>
-        <span class="nav-label">Exit to site</span>
+
+    <!-- Footer -->
+    <div class="pa2 bt b--white-10">
+      <button
+        class="w-100 tl pa2 br2 bn bg-transparent ink-50 f6 pointer flex items-center hover-bg-white-10"
+        onclick={() => navigate('landing')}
+      >
+        <span class="f5 mr2">↗</span>
+        Exit to site
       </button>
     </div>
   </aside>
-  <main class="app-main">
+
+  <!-- Main content -->
+  <main class="flex-1 mt3 mt0-l ml0 ml5-l bg-paper-20 overflow-auto">
     {@render children?.()}
   </main>
 </div>
-
-<style>
-  .app-shell {
-    display: flex;
-    height: 100vh;
-    width: 100vw;
-    overflow: hidden;
-  }
-
-  .sidebar {
-    width: 200px;
-    background: #141414;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-  }
-
-  .sidebar-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid #2a2a2a;
-  }
-
-  .brand-mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    background: #5C7CFF;
-    color: #fff;
-    font-weight: 700;
-    font-size: 0.875rem;
-    border-radius: 6px;
-  }
-
-  .brand-info {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .brand-name {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #fff;
-  }
-
-  .brand-org {
-    font-size: 0.6875rem;
-    color: #8C8C8C;
-    font-weight: 400;
-  }
-
-  .sidebar-nav {
-    display: flex;
-    flex-direction: column;
-    padding: 0.5rem 0.75rem;
-    flex: 1;
-    gap: 0.125rem;
-  }
-
-  .nav-item {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    padding: 0.5rem 0.75rem;
-    background: transparent;
-    border: none;
-    border-radius: 6px;
-    color: #8C8C8C;
-    font-size: 0.875rem;
-    cursor: pointer;
-    transition: all 150ms ease;
-    text-align: left;
-    width: 100%;
-  }
-
-  .nav-item:hover {
-    background: #2a2a2a;
-    color: #fff;
-  }
-
-  .nav-item.active {
-    background: #1a1a2e;
-    color: #5C7CFF;
-    font-weight: 500;
-  }
-
-  .nav-icon {
-    font-size: 1rem;
-    width: 20px;
-    text-align: center;
-  }
-
-  .sidebar-footer {
-    padding: 0.5rem 0.75rem;
-    border-top: 1px solid #2a2a2a;
-  }
-
-  .app-main {
-    flex: 1;
-    overflow: auto;
-    background: #F5F5F5;
-  }
-</style>

@@ -93,7 +93,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   bind:this={surface}
-  class="node-graph-canvas"
+  class="node-graph-canvas relative w-100 h-100 overflow-hidden bg-paper-20 select-none"
   onwheel={handleWheel}
   onmousedown={handleMouseDown}
   onmousemove={handleMouseMove}
@@ -104,9 +104,9 @@
   aria-label="Node graph canvas"
   tabindex="-1"
 >
-  <div class="canvas-layer" style:transform={$cameraTransform}>
+  <div class="canvas-layer absolute top-0 left-0 w-100 h-100" style:transform={$cameraTransform}>
     <!-- Grid background -->
-    <div class="grid-bg"></div>
+    <div class="grid-bg absolute pointer-events-none"></div>
 
     <!-- Edges -->
     {#each Object.values($nodeGraph.edges) as edge (edge.id)}
@@ -128,17 +128,17 @@
   </div>
 
   <!-- Zoom controls -->
-  <div class="zoom-controls">
-    <button class:active={connectMode} onclick={toggleConnectMode} aria-label="Connect nodes" title="Connect: click two nodes">⟶</button>
-    <button onclick={() => nodeGraph.autoLayout()} aria-label="Auto layout">⬡</button>
-    <button onclick={() => camera.zoom(0.2)} aria-label="Zoom in">+</button>
-    <button onclick={() => camera.zoom(-0.2)} aria-label="Zoom out">−</button>
-    <button onclick={() => camera.reset()} aria-label="Reset view">⟲</button>
+  <div class="absolute bottom-2 right-2 flex flex-column gap1">
+    <button class="zoom-btn pa1 br2 bn f6 pointer white bg-white ba b--paper-40 hover-bg-paper-20" class:active={connectMode} onclick={toggleConnectMode} aria-label="Connect nodes" title="Connect: click two nodes">⟶</button>
+    <button class="zoom-btn pa1 br2 bn f6 pointer white bg-white ba b--paper-40 hover-bg-paper-20" onclick={() => nodeGraph.autoLayout()} aria-label="Auto layout">⬡</button>
+    <button class="zoom-btn pa1 br2 bn f6 pointer white bg-white ba b--paper-40 hover-bg-paper-20" onclick={() => camera.zoom(0.2)} aria-label="Zoom in">+</button>
+    <button class="zoom-btn pa1 br2 bn f6 pointer white bg-white ba b--paper-40 hover-bg-paper-20" onclick={() => camera.zoom(-0.2)} aria-label="Zoom out">−</button>
+    <button class="zoom-btn pa1 br2 bn f6 pointer white bg-white ba b--paper-40 hover-bg-paper-20" onclick={() => camera.reset()} aria-label="Reset view">⟲</button>
   </div>
 
   <!-- Connect mode hint -->
   {#if connectMode}
-    <div class="connect-hint">
+    <div class="absolute top-2 left-50 translate-x--50 pa2 br999 bg-blue-10 blue-60 f7 fw5 pointer-events-none">
       {#if connectFrom}
         Click another node to connect
       {:else}
@@ -150,86 +150,34 @@
 
 <style>
   .node-graph-canvas {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #F5F5F5;
     cursor: grab;
-    user-select: none;
   }
-
   .node-graph-canvas:active {
     cursor: grabbing;
   }
-
   .canvas-layer {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
     transform-origin: 0 0;
     will-change: transform;
   }
-
   .grid-bg {
-    position: absolute;
     top: -2000px;
     left: -2000px;
     width: 4000px;
     height: 4000px;
-    background-image: radial-gradient(circle, #D0D0D0 1px, transparent 1px);
+    background-image: radial-gradient(circle, #CFCFCF 1px, transparent 1px);
     background-size: 24px 24px;
-    pointer-events: none;
   }
-
-  .zoom-controls {
-    position: absolute;
-    bottom: 1rem;
-    right: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .zoom-controls button {
+  .zoom-btn {
     width: 32px;
     height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
     color: #575757;
-    background: #FFFFFF;
-    border: 1px solid #E0E0E0;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 150ms ease;
   }
-
-  .zoom-controls button:hover {
-    background: #F5F5F5;
-    border-color: #CFCFCF;
-  }
-
-  .zoom-controls button.active {
+  .zoom-btn.active {
     background: #EDF5FF;
-    color: #5C7CFF;
-    border-color: #5C7CFF;
-  }
-
-  .connect-hint {
-    position: absolute;
-    top: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 0.5rem 1rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: #5C7CFF;
-    background: #EDF5FF;
-    border-radius: 999px;
-    pointer-events: none;
+    color: #0D82F5;
+    border-color: #0D82F5;
   }
 </style>

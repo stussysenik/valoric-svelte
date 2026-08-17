@@ -17,28 +17,20 @@
   const path = $derived(`M ${fromX} ${fromY} C ${fromX} ${midY}, ${toX} ${midY}, ${toX} ${toY}`)
 </script>
 
-<svg class="edge-layer" xmlns="http://www.w3.org/2000/svg">
+<svg class="edge-layer absolute top-0 left-0 w-100 h-100 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
   <path d={path} class="edge-path" fill="none" />
   <circle cx={toX} cy={toY} r="4" class="edge-dot" />
 </svg>
 
 <style>
   .edge-layer {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
     overflow: visible;
   }
-
   .edge-path {
-    stroke: #C0C0C0;
+    stroke: #CFCFCF;
     stroke-width: 2;
   }
-
   .edge-dot {
-    fill: #5C7CFF;
+    fill: #0D82F5;
   }
 </style>

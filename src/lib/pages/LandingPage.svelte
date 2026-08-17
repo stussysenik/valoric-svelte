@@ -1,265 +1,74 @@
 <script lang="ts">
   import { router } from '$lib/router.js'
-
-  const features = [
-    {
-      title: 'Visual node graph',
-      desc: 'Build pages by connecting nodes. Stacks, grids, text, images, inputs — composed in a live canvas.',
-      icon: '⬡',
-    },
-    {
-      title: 'AI generation',
-      desc: 'Describe what you want. Our IR engine generates structured, typed UI from a text prompt — live.',
-      icon: '✦',
-    },
-    {
-      title: 'Real-time multiplayer',
-      desc: 'Your team edits the same document simultaneously. CRDTs converge without a server round-trip.',
-      icon: '◈',
-    },
-    {
-      title: 'Multi-target emit',
-      desc: 'One graph, many outputs. Svelte components, plain HTML/CSS, SVG — export to any target.',
-      icon: '⬢',
-    },
-    {
-      title: 'Local-first',
-      desc: 'The document lives on disk. Offline is the default path. Server is a cache, never the source of truth.',
-      icon: '◉',
-    },
-    {
-      title: 'B2B ready',
-      desc: 'Seats, billing, approval workflows, managed-hosting. Charge from day one, niche down, ship.',
-      icon: '⬡',
-    },
-  ]
 </script>
 
-<div class="landing">
-  <!-- Hero -->
-  <section class="hero">
-    <div class="hero-inner">
-      <span class="badge">Local-first, real-time, multiplayer</span>
-      <h1 class="hero-title">
-        Generate, approve, and host<br />product pages — as a team
-      </h1>
-      <p class="hero-sub">
-        Valoric is the collaborative engine for small product teams who generate
-        Svelte/HTML marketing pages from a node graph and need them approved and
-        hosted under their own domain.
-      </p>
-      <div class="hero-cta">
-        <button class="btn-primary" onclick={() => router.navigate('dashboard')}>
-          Start building
-        </button>
-        <button class="btn-ghost" onclick={() => router.navigate('pricing')}>
-          See pricing
-        </button>
+<!-- Hero -->
+<section class="bg-paper-20 tc pv4 pv5-l ph3">
+  <h1 class="f1 fw7 mb2">Valoric</h1>
+  <p class="f3 ink-70 mb4 mw7 center">
+    The visual code builder for product teams. Build real Svelte and HTML pages with a node graph. Collaborate in real-time.
+  </p>
+  <div class="flex flex-wrap justify-center gap3">
+    <button
+      class="bg-blue-60 white pa3 br2 bn f5 pointer hover-bg-blue-70"
+      onclick={() => router.navigate('pricing')}
+    >
+      Start building
+    </button>
+    <button
+      class="bg-white pa3 br2 ba b--paper-40 f5 pointer hover-bg-paper-20"
+      onclick={() => router.navigate('dashboard')}
+    >
+      Open editor
+    </button>
+  </div>
+</section>
+
+<!-- Features grid -->
+<section class="pa4 pa5-l mw8 center">
+  <h2 class="f3 fw6 tc mb4">Why teams choose Valoric</h2>
+  <div class="flex flex-wrap">
+    <!-- Card 1 -->
+    <div class="w-100 w-50-l pa2">
+      <div class="bg-white br2 pa3 ba b--paper-30 h-100">
+        <h3 class="f5 fw6 mb2">Visual node graph</h3>
+        <p class="ink-70 f6">Build pages by connecting nodes. No hand-wiring component trees. The graph is your source of truth.</p>
       </div>
     </div>
-  </section>
-
-  <!-- Features -->
-  <section class="features">
-    <div class="section-inner">
-      <h2 class="section-title">Everything you need</h2>
-      <div class="feature-grid">
-        {#each features as f}
-          <div class="feature-card">
-            <span class="feature-icon">{f.icon}</span>
-            <h3 class="feature-title">{f.title}</h3>
-            <p class="feature-desc">{f.desc}</p>
-          </div>
-        {/each}
+    <!-- Card 2 -->
+    <div class="w-100 w-50-l pa2">
+      <div class="bg-white br2 pa3 ba b--paper-30 h-100">
+        <h3 class="f5 fw6 mb2">Real code output</h3>
+        <p class="ink-70 f6">Generates clean Svelte and HTML. Not a proprietary runtime. You own the output.</p>
       </div>
     </div>
-  </section>
-
-  <!-- CTA -->
-  <section class="cta">
-    <div class="cta-inner">
-      <h2>Ready to ship?</h2>
-      <p>Free to try. Pro is live on day one. No "we'll monetize later."</p>
-      <button class="btn-primary" onclick={() => router.navigate('pricing')}>
-        View plans
-      </button>
+    <!-- Card 3 -->
+    <div class="w-100 w-50-l pa2">
+      <div class="bg-white br2 pa3 ba b--paper-30 h-100">
+        <h3 class="f5 fw6 mb2">Real-time multiplayer</h3>
+        <p class="ink-70 f6">Edit together with presence and cursors. CRDTs keep everyone in sync — online or offline.</p>
+      </div>
     </div>
-  </section>
+    <!-- Card 4 -->
+    <div class="w-100 w-50-l pa2">
+      <div class="bg-white br2 pa3 ba b--paper-30 h-100">
+        <h3 class="f5 fw6 mb2">AI generative layer</h3>
+        <p class="ink-70 f6">Describe what you want. The prompt panel generates graph nodes. Edit them visually after.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <span>Valoric</span>
-    <span class="footer-dim">Local-first B2B design/codegen</span>
-  </footer>
-</div>
-
-<style>
-  .landing {
-    min-height: 100vh;
-  }
-
-  .hero {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6rem 2rem 4rem;
-    background: linear-gradient(180deg, #fff 0%, #F5F5F5 100%);
-  }
-
-  .hero-inner {
-    max-width: 640px;
-    text-align: center;
-  }
-
-  .badge {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: #5C7CFF;
-    background: #EDF5FF;
-    border-radius: 999px;
-    margin-bottom: 1.5rem;
-  }
-
-  .hero-title {
-    font-size: 2.5rem;
-    font-weight: 700;
-    line-height: 1.15;
-    color: #141414;
-    margin: 0 0 1rem;
-  }
-
-  .hero-sub {
-    font-size: 1.125rem;
-    line-height: 1.6;
-    color: #575757;
-    margin: 0 0 2rem;
-  }
-
-  .hero-cta {
-    display: flex;
-    gap: 0.75rem;
-    justify-content: center;
-  }
-
-  .btn-primary {
-    padding: 0.625rem 1.5rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #fff;
-    background: #5C7CFF;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 150ms ease;
-  }
-
-  .btn-primary:hover {
-    background: #4A6AE8;
-  }
-
-  .btn-ghost {
-    padding: 0.625rem 1.5rem;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: #575757;
-    background: transparent;
-    border: 1px solid #E0E0E0;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 150ms ease;
-  }
-
-  .btn-ghost:hover {
-    background: #fff;
-    border-color: #CFCFCF;
-  }
-
-  .features {
-    padding: 4rem 2rem;
-  }
-
-  .section-inner {
-    max-width: 960px;
-    margin: 0 auto;
-  }
-
-  .section-title {
-    font-size: 1.5rem;
-    font-weight: 600;
-    text-align: center;
-    color: #141414;
-    margin: 0 0 2.5rem;
-  }
-
-  .feature-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-  }
-
-  .feature-card {
-    padding: 1.5rem;
-    background: #fff;
-    border: 1px solid #EBEBEB;
-    border-radius: 10px;
-  }
-
-  .feature-icon {
-    display: block;
-    font-size: 1.5rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .feature-title {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #141414;
-    margin: 0 0 0.375rem;
-  }
-
-  .feature-desc {
-    font-size: 0.875rem;
-    line-height: 1.55;
-    color: #575757;
-    margin: 0;
-  }
-
-  .cta {
-    padding: 4rem 2rem;
-    text-align: center;
-  }
-
-  .cta-inner {
-    max-width: 480px;
-    margin: 0 auto;
-  }
-
-  .cta h2 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #141414;
-    margin: 0 0 0.5rem;
-  }
-
-  .cta p {
-    font-size: 1rem;
-    color: #575757;
-    margin: 0 0 1.5rem;
-  }
-
-  .footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1.5rem 2rem;
-    border-top: 1px solid #EBEBEB;
-    font-size: 0.875rem;
-    color: #141414;
-  }
-
-  .footer-dim {
-    color: #8C8C8C;
-  }
-</style>
+<!-- CTA -->
+<section class="bg-ink-100 tc pv4 pv5-l ph3">
+  <h2 class="f3 fw6 white mb3">Ready to build?</h2>
+  <p class="ink-50 f5 mb4 mw6 center">
+    Start with a free trial. No credit card. Pro tier unlocks unlimited projects and team seats.
+  </p>
+  <button
+    class="bg-blue-60 white pa3 br2 bn f5 pointer hover-bg-blue-70"
+    onclick={() => router.navigate('pricing')}
+  >
+    See pricing
+  </button>
+</section>

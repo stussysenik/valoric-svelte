@@ -1,9 +1,8 @@
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
-import UnoCSS from '@unocss/vite'
 
 export default defineConfig({
-  plugins: [svelte(), UnoCSS()],
+  plugins: [svelte()],
   resolve: {
     alias: {
       $lib: '/src/lib',
@@ -16,5 +15,5 @@ export default defineConfig({
       $mcp: '/src/lib/mcp',
       $pages: '/src/lib/pages'
     }
-}
+  }
 })
