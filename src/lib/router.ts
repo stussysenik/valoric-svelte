@@ -3,7 +3,7 @@
 
 import { writable, derived } from 'svelte/store'
 
-export type Route = 'landing' | 'pricing' | 'dashboard' | 'editor' | 'settings'
+export type Route = 'landing' | 'pricing' | 'dashboard' | 'editor' | 'billing' | 'settings'
 
 export interface RouteDef {
   id: Route
@@ -18,6 +18,7 @@ export const ROUTES: RouteDef[] = [
   { id: 'pricing', path: '/pricing', label: 'Pricing', icon: '$', public: true },
   { id: 'dashboard', path: '/dashboard', label: 'Projects', icon: '▦', public: false },
   { id: 'editor', path: '/editor', label: 'Editor', icon: '✎', public: false },
+  { id: 'billing', path: '/billing', label: 'Billing', icon: '$', public: false },
   { id: 'settings', path: '/settings', label: 'Settings', icon: '⚙', public: false },
 ]
 

@@ -6,6 +6,7 @@
   import DashboardPage from '$pages/DashboardPage.svelte'
   import SettingsPage from '$pages/SettingsPage.svelte'
   import EditorPage from '$pages/EditorPage.svelte'
+  import BillingPage from '$pages/BillingPage.svelte'
 
   let route = $derived($router.current)
 </script>
@@ -18,6 +19,8 @@
   <AppShell>
     {#if route === 'dashboard'}
       <DashboardPage />
+    {:else if route === 'billing'}
+      <BillingPage />
     {:else if route === 'settings'}
       <SettingsPage />
     {:else}
