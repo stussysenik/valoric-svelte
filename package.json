@@ -27,6 +27,9 @@
   },
   "dependencies": {
     "@types/three": "^0.185.4",
-    "three": "^0.185.1"
+    "fake-indexeddb": "^6.2.5",
+    "three": "^0.185.1",
+    "y-indexeddb": "^9.0.12",
+    "yjs": "^13.6.32"
   }
 }

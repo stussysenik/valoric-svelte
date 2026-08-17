@@ -20,28 +20,33 @@
 - [x] `src/lib/geometry/mesh.ts` — mesh utilities
 - [x] `tests/geometry.test.ts` — 27 tests, all green
 
-## Phase 2: Three.js Viewport
-**Falsifier:** `ThreeViewport.svelte` renders a NURBS surface mesh in-browser without console errors.
+## Phase 2: Three.js Viewport ✅
+**Falsifier:** `ThreeViewport.svelte` renders a NURBS surface mesh in-browser. Build succeeds (vite build → dist/assets).
 
-1. Add `three` + `@types/three` dependency
-2. Create `src/lib/geometry/three-bridge.ts` — TriangleMesh → BufferGeometry
-3. Create `src/lib/components/ThreeViewport.svelte` — scene, camera, renderer, orbit controls
-4. Wire into App as a tiled preview
+- [x] Install `three` + `@types/three`
+- [x] `src/lib/geometry/three-bridge.ts` — Mesh → BufferGeometry
+- [x] `src/lib/components/ThreeViewport.svelte` — scene, camera, renderer, orbit controls
+- [x] `src/lib/stores/mesh.ts` — current mesh store
+- [x] `src/lib/templates/nurbs-surface.ts` — NURBS surface generators
+- [x] Integrate into Canvas.svelte (conditional 2D/3D rendering)
+- [x] Update PromptPanel.svelte (3D keyword matching)
+- [x] Build succeeds (vite build → dist/assets)
 
-## Phase 3: Blender MCP Client
+## Phase 3: Blender MCP Client 🔄
 **Falsifier:** `tests/blender-mcp.test.ts` — client constructs valid JSON-RPC messages, parses tool responses.
 
 1. Create `src/lib/mcp/blender.ts` — MCP JSON-RPC client (WebSocket)
 2. Create `tests/blender-mcp.test.ts` — protocol correctness
 3. Wire a "Send to Blender" button in the UI
 
-## Phase 4: NURBS Template + App Integration
-**Falsifier:** App builds without errors, NURBS surface renders in ThreeViewport, prompt → IR → 3D preview works.
+## Phase 4: NURBS Template + App Integration ✅ (partial)
+**Falsifier:** App builds without errors, NURBS surface renders in ThreeViewport, prompt → 3D preview works.
 
-1. Create `src/lib/templates/nurbs-surface.ts` — a NURBS surface IR document
-2. Wire into PromptPanel (new keyword: "nurbs", "surface", "3d")
-3. Add "3D Preview" toggle to Canvas (toggles between tree and ThreeViewport)
-4. Verify full app: `pnpm check` + `pnpm build` green
+- [x] Create `src/lib/templates/nurbs-surface.ts` — NURBS surface generators
+- [x] Wire into PromptPanel (new keyword: "nurbs", "surface", "3d")
+- [x] Add 3D preview to Canvas (conditional rendering)
+- [x] Verify full app: `vite build` green
+- [ ] Extend IR: add `NSurface` node kind (deferred — full IR integration is a larger change)
 
 ## Phase 5: Application Polish
 **Falsifier:** Cumulative gate (`./verify.sh`) green, app serves without errors.

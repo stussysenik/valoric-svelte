@@ -97,6 +97,10 @@ The product is built around `references/patterns/`:
 
 Focus: **The local-first, multiplayer B2B GUI in Svelte.**
 
+## Spec Format
+
+Specs in `specs/` are **fission-ai specs** — not OpenSpec, not RFCs. Each spec is a standalone decision document with Status, Context, Decision, and Implications. They are the authoritative product/architecture reference. When a spec says ACTIVE, it is the current directive.
+
 ## Verification
 
 - `npm run dev` — visual preview

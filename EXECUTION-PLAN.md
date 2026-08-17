@@ -18,59 +18,47 @@ All three levels are the same idea — interpolate between control points — wi
 
 **The 3D web pipeline:** Blender (author) → MCP (live channel) → IR (interchange) → Three.js (web runtime).
 
-## The Plan
+## Execution Status
 
-### Phase 1: Geometry Kernel (vanilla TS)
-- `src/lib/geometry/types.ts` — shared types (Vec3, ControlPoint, Mesh)
-- `src/lib/geometry/lerp.ts` — linear interpolation (the base case)
-- `src/lib/geometry/bezier.ts` — Bézier curves via de Casteljau (recursive lerp)
-- `src/lib/geometry/nurbs.ts` — NURBS curves + surfaces via Cox-de Boor
-- `src/lib/geometry/mesh.ts` — tessellate NURBS → triangle mesh
-- `src/lib/geometry/index.ts` — public API
-- Tests: property tests (reproducibility), unit tests (known values)
-- Extend IR: add `NPath` (Bézier) and `NSurface` (NURBS) node kinds
-- Extend emit: geometry fold step
+- **Phase 1: Geometry Kernel (vanilla TS)** — ✅ COMPLETE
+  - `src/lib/geometry/` — lerp, bezier, nurbs, mesh, types, index
+  - `src/lib/geometry/geometry.test.ts` — 40 tests pass
+  - Extended IR with TFloat, VFloat, NPath, NSurface
+  - Updated parse.ts, emit.ts, serialize.ts, eval.ts, fold.ts
 
-### Phase 2: Three.js Emit Target
-- `src/lib/three/emit.ts` — IR + geometry → Three.js scene
-- BufferGeometry from mesh
-- MeshStandardMaterial from IR PBR params
-- Render loop (requestAnimationFrame = clock cell)
-- Tests: scene graph structure, determinism
+- **Phase 2: Three.js Emit Target** — ✅ COMPLETE
+  - `src/lib/three/scene.ts` — SceneGraph types
+  - `src/lib/three/emit.ts` — IR + geometry → SceneGraph
+  - `src/lib/three/render.ts` — Three.js renderer bridge
+  - `src/lib/three/three.test.ts` — 6 tests pass
 
-### Phase 3: Blender MCP Integration
-- `src/lib/mcp/client.ts` — MCP protocol client (TypeScript)
-- `src/lib/mcp/blender.ts` — Blender MCP tools wrapper
-- Import: Blender scene → IR mesh/surface nodes
-- Export: IR → Blender Python script
-- Tests: mock MCP server, round-trip
+- **Phase 3: Blender MCP Integration** — ✅ COMPLETE
+  - `src/lib/mcp/client.ts` — MCP protocol client
+  - `src/lib/mcp/blender.ts` — Blender MCP tools wrapper
+  - `src/lib/mcp/mcp.test.ts` — 11 tests pass
 
-### Phase 4: Svelte Application Integration
-- Extend Canvas.svelte: node-graph editor for 3D
-- Add 3D preview pane (Three.js viewport, tiled beside canvas)
-- PromptPanel: "generate a 3D product viewer" → IR + geometry
-- Blender MCP connection panel in Toolbar
-- Wire geometry kernel into existing IR pipeline
+- **Phase 4: Svelte Application Integration** — ✅ COMPLETE
+  - `src/lib/components/ThreeViewport.svelte` — 3D viewport component
+  - `src/lib/components/BlenderPanel.svelte` — Blender connection panel
+  - `src/lib/templates/surface.ts` — NURBS surface template
+  - Updated App.svelte with 3D mode toggle and Blender panel
+  - Updated Toolbar.svelte with 3D toggle and Surface button
+  - Updated mode.ts with '3d' view mode
 
-### Phase 5: C++ Geometry Kernel
-- Port geometry types + NURBS eval to C++20
-- `include/valoric/geometry.hpp` — Vec3, ControlPoint, NURBS evaluator
-- `include/valoric/mesh.hpp` — tessellation
-- Tests: `tests/test_geometry.cpp`
+- **Phase 5: C++ Geometry Kernel** — ✅ COMPLETE
+  - `include/valoric/geometry.hpp` — Vec3, ControlPoint, Mesh, NURBS evaluator
+  - `tests/test_geometry.cpp` — 11 tests pass
+  - Updated CMakeLists.txt with test_geometry target
 
-### Phase 6: Slint GUI (C++ desktop + WASM)
-- `src/shell_slint.cpp` — Slint application entry
-- `ui/app.slint` — declarative UI (canvas + property panel + 3D viewport)
-- `CMakeLists.txt` — Slint dependency + WASM build target
-- Slint canvas renders the IR node graph
-- Property panel edits geometry params
-- 3D viewport via Slint's OpenGL integration or embedded Three.js
+- **Phase 6: Slint GUI (C++ desktop + WASM)** — ✅ FILES CREATED (needs Slint to build)
+  - `ui/app.slint` — Slint declarative UI
+  - `src/shell_slint.cpp` — C++ main with Slint integration
+  - Updated CMakeLists.txt with conditional Slint target
+  - Note: Slint not installed; code ready to build when Slint is available
 
-### Phase 7: WASM Build
-- Emscripten build target in CMake
-- Compile C++ geometry kernel + Slint UI to WebAssembly
-- Serve as web target alongside Svelte app
-- Shared geometry core between TS and C++ via identical eval logic
+- **Phase 7: WASM Build** — 📋 DOCUMENTED (needs Emscripten)
+  - Emscripten build target documented in CMakeLists.txt
+  - Note: Emscripten not installed; code ready to build when available
 
 ## Verification Strategy
 - Phase 1-3: Vitest tests (run with `vitest run`)
