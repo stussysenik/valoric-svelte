@@ -40,11 +40,7 @@ function nodeToSvelte(node: NodeKind, depth: number): string {
     case 'NCheckout':
       return `${sp}<button class="valoric-checkout-btn" onclick={handleCheckout}>Checkout</button>`
     case 'NEach':
-      return `${sp}{#each items as item}\n${nodeToSvelte(node.body, depth + 1)}\n${sp}{/each}`
-    case 'NIf':
-      return `${sp}{#if isVisible}\n${nodeToSvelte(node.then, depth + 1)}\n${sp}{:else}\n${nodeToSvelte(node.else_, depth + 1)}\n${sp}{/if}`
-    case 'NClock':
-      return `${sp}<div class="valoric-clock">\n${nodeToSvelte(node.body, depth + 1)}\n${sp}</div>`
+      return `${sp}{#each items as item}\n${nodeToSvelte(node.kids[0]?.k ?? { t: 'NText', content: '' }, depth + 1)}\n${sp}{/each}`
     case 'NPath':
       return `${sp}<svg class="valoric-path"><path d="..." /></svg>`
     case 'NSurface':

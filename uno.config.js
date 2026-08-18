@@ -8,12 +8,18 @@ const config = {
         filesystem: ['./src/**/*.{svelte,ts,html}'],
     },
     theme: {
+        breakpoints: {
+            ns: '500px',
+            m: '768px',
+            l: '1024px',
+        },
         colors: {
             ink: {
                 100: '#141414',
                 70: '#575757',
                 50: '#8C8C8C',
-                30: '#BDBDBD'
+                40: '#A0A0A0',
+                30: '#BDBDBD',
             },
             paper: {
                 0: '#FFFFFF',
@@ -21,41 +27,47 @@ const config = {
                 20: '#F5F5F5',
                 30: '#EBEBEB',
                 40: '#E0E0E0',
-                50: '#CFCFCF'
+                50: '#CFCFCF',
             },
             blue: {
+                5: '#F0F7FF',
                 10: '#EDF5FF',
                 20: '#DCEBFF',
                 40: '#7FC0FF',
                 60: '#0D82F5',
                 70: '#0A66C2',
-                80: '#084C91'
+                80: '#084C91',
             },
             amber: {
                 10: '#FFF8E6',
                 20: '#FFEFC4',
                 40: '#FFD666',
                 60: '#E8A200',
-                70: '#7A5600'
+                700: '#7A5600',
             },
             green: {
                 10: '#EAF8F0',
                 20: '#D6F1E2',
                 60: '#14AE5C',
-                70: '#0E7A41'
+                70: '#0E7A41',
             },
             red: {
                 10: '#FDECEB',
                 40: '#F4A9A4',
                 60: '#E5484D',
-                70: '#A82A2E'
-            }
+                70: '#A82A2E',
+            },
+            purple: {
+                10: '#F3E8FF',
+                60: '#9C27B0',
+                700: '#7B1FA2',
+            },
         },
         fontFamily: {
             sans: 'SF Pro Text, system-ui, -apple-system, sans-serif',
             serif: 'Instrument Serif, Georgia, serif',
-            mono: 'SF Mono, ui-monospace, monospace'
-        }
+            mono: 'SF Mono, ui-monospace, monospace',
+        },
     },
     shortcuts: {
         'valoric-card': 'bg-white br2 pa3 ba b--paper-30',
@@ -64,7 +76,7 @@ const config = {
         'valoric-btn-primary': 'pa2 br2 bg-blue-60 white hover:bg-blue-70 bn pointer',
     },
     rules: [
-        // Tachyons font sizes
+        // ── Font sizes ──
         ['f-headline', { 'font-size': '6rem' }],
         ['f-subheadline', { 'font-size': '5rem' }],
         ['f1', { 'font-size': '3rem' }],
@@ -74,7 +86,7 @@ const config = {
         ['f5', { 'font-size': '1rem' }],
         ['f6', { 'font-size': '0.875rem' }],
         ['f7', { 'font-size': '0.75rem' }],
-        // Tachyons font weights
+        // ── Font weights ──
         ['fw1', { 'font-weight': '100' }],
         ['fw2', { 'font-weight': '200' }],
         ['fw3', { 'font-weight': '300' }],
@@ -84,51 +96,54 @@ const config = {
         ['fw7', { 'font-weight': '700' }],
         ['fw8', { 'font-weight': '800' }],
         ['fw9', { 'font-weight': '900' }],
-        // Tachyons text alignment
+        // ── Text alignment ──
         ['tl', { 'text-align': 'left' }],
         ['tc', { 'text-align': 'center' }],
         ['tr', { 'text-align': 'right' }],
         ['tj', { 'text-align': 'justify' }],
-        // Tachyons text transform
+        // ── Text transform ──
         ['ttc', { 'text-transform': 'capitalize' }],
         ['ttl', { 'text-transform': 'lowercase' }],
         ['ttu', { 'text-transform': 'uppercase' }],
         ['ttn', { 'text-transform': 'none' }],
-        // Tachyons letter spacing
+        // ── Letter spacing ──
         ['tracked', { 'letter-spacing': '0.1em' }],
         ['tracked-tight', { 'letter-spacing': '-0.05em' }],
         ['tracked-mega', { 'letter-spacing': '0.25em' }],
-        // Tachyons line height
+        // ── Line height ──
         ['lh-solid', { 'line-height': '1' }],
         ['lh-title', { 'line-height': '1.25' }],
         ['lh-copy', { 'line-height': '1.5' }],
-        // Tachyons measure (max-width)
+        // ── Measure ──
         ['measure', { 'max-width': '30em' }],
         ['measure-wide', { 'max-width': '34em' }],
         ['measure-narrow', { 'max-width': '20em' }],
-        // Tachyons truncate
-        ['truncate', { 'overflow': 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }],
-        // Tachyons vertical align
+        // ── Truncate ──
+        ['truncate', { overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }],
+        // ── Vertical align ──
         ['v-base', { 'vertical-align': 'baseline' }],
         ['v-mid', { 'vertical-align': 'middle' }],
         ['v-top', { 'vertical-align': 'top' }],
         ['v-btm', { 'vertical-align': 'bottom' }],
-        // Tachyons cursor
+        // ── Cursor ──
         ['pointer', { cursor: 'pointer' }],
         ['grab', { cursor: 'grab' }],
-        // Tachyons outline
+        // ── Outline ──
         ['outline-0', { outline: '0' }],
-        // Tachyons pre
+        // ── Pre ──
         ['pre', { 'white-space': 'pre' }],
-        // Tachyons border radius
+        // ── Border radius ──
         ['br0', { 'border-radius': '0' }],
         ['br1', { 'border-radius': '0.125rem' }],
         ['br2', { 'border-radius': '0.25rem' }],
         ['br3', { 'border-radius': '0.5rem' }],
         ['br4', { 'border-radius': '1rem' }],
+        ['br-100', { 'border-radius': '100%' }],
         ['br999', { 'border-radius': '999px' }],
         ['br-pill', { 'border-radius': '9999px' }],
-        // Tachyons border styles
+        ['br--top', { 'border-bottom-left-radius': '0', 'border-bottom-right-radius': '0' }],
+        ['br--bottom', { 'border-top-left-radius': '0', 'border-top-right-radius': '0' }],
+        // ── Border styles ──
         ['bw0', { 'border-width': '0' }],
         ['bw1', { 'border-width': '0.125rem' }],
         ['bw2', { 'border-width': '0.25rem' }],
@@ -138,20 +153,24 @@ const config = {
         ['bl', { 'border-left-style': 'solid', 'border-left-width': '1px' }],
         ['br', { 'border-right-style': 'solid', 'border-right-width': '1px' }],
         ['bn', { 'border-style': 'none', 'border-width': '0' }],
-        // Tachyons border colors
+        // ── Border colors ──
+        ['b--paper-20', { 'border-color': '#F5F5F5' }],
         ['b--paper-30', { 'border-color': '#EBEBEB' }],
         ['b--paper-40', { 'border-color': '#E0E0E0' }],
         ['b--paper-50', { 'border-color': '#CFCFCF' }],
+        ['b--blue-200', { 'border-color': '#DCEBFF' }],
         ['b--blue-60', { 'border-color': '#0D82F5' }],
         ['b--blue-70', { 'border-color': '#0A66C2' }],
         ['b--ink-100', { 'border-color': '#141414' }],
         ['b--transparent', { 'border-color': 'transparent' }],
-        // Tachyons shadows
-        ['shadow-1', { 'box-shadow': '0 1px 3px rgba(0,0,0,0.1)' }],
-        ['shadow-2', { 'box-shadow': '0 4px 6px rgba(0,0,0,0.1)' }],
-        ['shadow-3', { 'box-shadow': '0 10px 15px rgba(0,0,0,0.1)' }],
-        ['shadow-4', { 'box-shadow': '0 20px 25px rgba(0,0,0,0.15)' }],
-        // Tachyons height
+        // ── Shadows ──
+        ['shadow-1', { 'box-shadow': '0 1px 3px rgba(0,0,0,0.08)' }],
+        ['shadow-2', { 'box-shadow': '0 4px 12px rgba(0,0,0,0.08)' }],
+        ['shadow-3', { 'box-shadow': '0 10px 25px rgba(0,0,0,0.1)' }],
+        ['shadow-4', { 'box-shadow': '0 20px 40px rgba(0,0,0,0.12)' }],
+        ['shadow-sm', { 'box-shadow': '0 1px 2px rgba(0,0,0,0.05)' }],
+        ['shadow-lg', { 'box-shadow': '0 10px 40px rgba(0,0,0,0.12)' }],
+        // ── Height ──
         ['h1', { height: '1rem' }],
         ['h2', { height: '2rem' }],
         ['h3', { height: '4rem' }],
@@ -160,37 +179,62 @@ const config = {
         ['min-h4', { 'min-height': '8rem' }],
         ['min-h5', { 'min-height': '16rem' }],
         ['min-vh-100', { 'min-height': '100vh' }],
+        ['min-vh-50', { 'min-height': '50vh' }],
         ['h-100', { height: '100%' }],
-        // Tachyons width
+        // ── Width ──
         ['w-100', { width: '100%' }],
+        ['w-20', { width: '20%' }],
         ['w-25', { width: '25%' }],
+        ['w-30', { width: '30%' }],
         ['w-33', { width: '33.33333%' }],
+        ['w-40', { width: '40%' }],
         ['w-50', { width: '50%' }],
+        ['w-60', { width: '60%' }],
         ['w-66', { width: '66.66667%' }],
         ['w-75', { width: '75%' }],
+        ['w-80', { width: '80%' }],
         ['w-third', { width: 'calc(100% / 3)' }],
         ['w-two-thirds', { width: 'calc(200% / 3)' }],
         ['w-auto', { width: 'auto' }],
-        // Tachyons float
+        ['w5', { width: '16rem' }],
+        ['w4', { width: '8rem' }],
+        // ── Max-width ──
+        ['mw-100', { 'max-width': '100%' }],
+        ['mw1', { 'max-width': '1rem' }],
+        ['mw2', { 'max-width': '2rem' }],
+        ['mw3', { 'max-width': '4rem' }],
+        ['mw4', { 'max-width': '8rem' }],
+        ['mw5', { 'max-width': '16rem' }],
+        ['mw6', { 'max-width': '32rem' }],
+        ['mw7', { 'max-width': '48rem' }],
+        ['mw8', { 'max-width': '64rem' }],
+        ['mw9', { 'max-width': '96rem' }],
+        // ── Float ──
         ['fl', { float: 'left' }],
         ['fr', { float: 'right' }],
         ['fn', { float: 'none' }],
-        // Tachyons z-index
+        // ── Z-index ──
         ['z-0', { 'z-index': '0' }],
         ['z-1', { 'z-index': '1' }],
         ['z-2', { 'z-index': '2' }],
         ['z-3', { 'z-index': '3' }],
         ['z-4', { 'z-index': '4' }],
         ['z-5', { 'z-index': '5' }],
+        ['z-10', { 'z-index': '10' }],
+        ['z-20', { 'z-index': '20' }],
+        ['z-30', { 'z-index': '30' }],
+        ['z-40', { 'z-index': '40' }],
+        ['z-50', { 'z-index': '50' }],
         ['z-999', { 'z-index': '999' }],
         ['z-9999', { 'z-index': '9999' }],
         ['z-max', { 'z-index': '2147483647' }],
-        // Tachyons font families
+        // ── Font families ──
         ['mono', { 'font-family': 'SF Mono, ui-monospace, monospace' }],
         ['serif', { 'font-family': 'Instrument Serif, Georgia, serif' }],
         ['sans-serif', { 'font-family': 'SF Pro Text, system-ui, -apple-system, sans-serif' }],
-        // Tachyons flex
+        // ── Flex ──
         ['flex-1', { flex: '1' }],
+        ['flex-2', { flex: '2' }],
         ['flex-column', { 'flex-direction': 'column' }],
         ['flex-row', { 'flex-direction': 'row' }],
         ['flex-wrap', { 'flex-wrap': 'wrap' }],
@@ -231,17 +275,13 @@ const config = {
         ['flex-grow-1', { 'flex-grow': '1' }],
         ['flex-shrink-0', { 'flex-shrink': '0' }],
         ['flex-shrink-1', { 'flex-shrink': '1' }],
-        // Tachyons transforms
+        // ── Transforms ──
         ['translate-x--50', { transform: 'translateX(-50%)' }],
         ['translate-y--50', { transform: 'translateY(-50%)' }],
         ['rotate-45', { transform: 'rotate(45deg)' }],
         ['rotate-90', { transform: 'rotate(90deg)' }],
-        ['rotate-135', { transform: 'rotate(135deg)' }],
         ['rotate-180', { transform: 'rotate(180deg)' }],
-        ['rotate-225', { transform: 'rotate(225deg)' }],
-        ['rotate-270', { transform: 'rotate(270deg)' }],
-        ['rotate-315', { transform: 'rotate(315deg)' }],
-        // Tachyons background
+        // ── Background ──
         ['bg-contain', { 'background-size': 'contain' }],
         ['bg-cover', { 'background-size': 'cover' }],
         ['bg-center', { 'background-position': 'center' }],
@@ -254,13 +294,54 @@ const config = {
         ['bg-repeat-y', { 'background-repeat': 'repeat-y' }],
         ['bg-repeat-round', { 'background-repeat': 'round' }],
         ['bg-repeat-space', { 'background-repeat': 'space' }],
-        // Tachyons resize
+        // ── Resize ──
         ['resize-none', { resize: 'none' }],
         ['resize-y', { resize: 'vertical' }],
         ['resize-x', { resize: 'horizontal' }],
-        // Tachyons list
+        // ── List ──
         ['list-style-none', { 'list-style': 'none' }],
-        // Tachyons margin scale (Tachyons uses ma0-ma7, mt0-mt7, etc.)
+        // ── Position ──
+        ['absolute', { position: 'absolute' }],
+        ['relative', { position: 'relative' }],
+        ['fixed', { position: 'fixed' }],
+        ['sticky', { position: 'sticky' }],
+        ['static', { position: 'static' }],
+        ['top-0', { top: '0' }],
+        ['right-0', { right: '0' }],
+        ['bottom-0', { bottom: '0' }],
+        ['left-0', { left: '0' }],
+        ['top-1', { top: '0.25rem' }],
+        ['top-2', { top: '0.5rem' }],
+        ['top-3', { top: '1rem' }],
+        ['top-4', { top: '1.5rem' }],
+        ['right-1', { right: '0.25rem' }],
+        ['right-2', { right: '0.5rem' }],
+        ['right-3', { right: '1rem' }],
+        ['right-4', { right: '1.5rem' }],
+        ['bottom-1', { bottom: '0.25rem' }],
+        ['bottom-2', { bottom: '0.5rem' }],
+        ['bottom-3', { bottom: '1rem' }],
+        ['bottom-4', { bottom: '1.5rem' }],
+        ['left-1', { left: '0.25rem' }],
+        ['left-2', { left: '0.5rem' }],
+        ['left-3', { left: '1rem' }],
+        ['left-4', { left: '1.5rem' }],
+        ['left-50', { left: '50%' }],
+        ['top-100', { top: '100%' }],
+        // ── Overflow ──
+        ['overflow-hidden', { overflow: 'hidden' }],
+        ['overflow-auto', { overflow: 'auto' }],
+        ['overflow-scroll', { overflow: 'scroll' }],
+        ['overflow-visible', { overflow: 'visible' }],
+        ['overflow-x-hidden', { 'overflow-x': 'hidden' }],
+        ['overflow-x-auto', { 'overflow-x': 'auto' }],
+        ['overflow-y-hidden', { 'overflow-y': 'hidden' }],
+        ['overflow-y-auto', { 'overflow-y': 'auto' }],
+        // ── Transition ──
+        ['transition-all', { 'transition-property': 'all', 'transition-duration': '150ms', 'transition-timing-function': 'ease' }],
+        ['transition-transform', { 'transition-property': 'transform', 'transition-duration': '150ms', 'transition-timing-function': 'ease' }],
+        ['transition-opacity', { 'transition-property': 'opacity', 'transition-duration': '150ms', 'transition-timing-function': 'ease' }],
+        // ── Margin ──
         ['ma0', { margin: '0' }],
         ['ma1', { margin: '0.25rem' }],
         ['ma2', { margin: '0.5rem' }],
@@ -269,6 +350,7 @@ const config = {
         ['ma5', { margin: '2rem' }],
         ['ma6', { margin: '3rem' }],
         ['ma7', { margin: '4rem' }],
+        ['ma-auto', { margin: 'auto' }],
         ['mt0', { 'margin-top': '0' }],
         ['mt1', { 'margin-top': '0.25rem' }],
         ['mt2', { 'margin-top': '0.5rem' }],
@@ -305,13 +387,16 @@ const config = {
         ['mv3', { 'margin-top': '1rem', 'margin-bottom': '1rem' }],
         ['mv4', { 'margin-top': '1.5rem', 'margin-bottom': '1.5rem' }],
         ['mv5', { 'margin-top': '2rem', 'margin-bottom': '2rem' }],
+        ['mv6', { 'margin-top': '3rem', 'margin-bottom': '3rem' }],
+        ['mv7', { 'margin-top': '4rem', 'margin-bottom': '4rem' }],
         ['mh0', { 'margin-left': '0', 'margin-right': '0' }],
         ['mh1', { 'margin-left': '0.25rem', 'margin-right': '0.25rem' }],
         ['mh2', { 'margin-left': '0.5rem', 'margin-right': '0.5rem' }],
         ['mh3', { 'margin-left': '1rem', 'margin-right': '1rem' }],
         ['mh4', { 'margin-left': '1.5rem', 'margin-right': '1.5rem' }],
         ['mh5', { 'margin-left': '2rem', 'margin-right': '2rem' }],
-        // Tachyons padding scale
+        ['mh-auto', { 'margin-left': 'auto', 'margin-right': 'auto' }],
+        // ── Padding ──
         ['pa0', { padding: '0' }],
         ['pa1', { padding: '0.25rem' }],
         ['pa2', { padding: '0.5rem' }],
@@ -368,24 +453,15 @@ const config = {
         ['ph5', { 'padding-left': '2rem', 'padding-right': '2rem' }],
         ['ph6', { 'padding-left': '3rem', 'padding-right': '3rem' }],
         ['ph7', { 'padding-left': '4rem', 'padding-right': '4rem' }],
-        // Tachyons gap
+        // ── Gap ──
+        ['gap0', { gap: '0' }],
         ['gap1', { gap: '0.25rem' }],
         ['gap2', { gap: '0.5rem' }],
         ['gap3', { gap: '1rem' }],
         ['gap4', { gap: '1.5rem' }],
         ['gap5', { gap: '2rem' }],
-        // Tachyons max-width
-        ['mw-100', { 'max-width': '100%' }],
-        ['mw1', { 'max-width': '1rem' }],
-        ['mw2', { 'max-width': '2rem' }],
-        ['mw3', { 'max-width': '4rem' }],
-        ['mw4', { 'max-width': '8rem' }],
-        ['mw5', { 'max-width': '16rem' }],
-        ['mw6', { 'max-width': '32rem' }],
-        ['mw7', { 'max-width': '48rem' }],
-        ['mw8', { 'max-width': '64rem' }],
-        ['mw9', { 'max-width': '96rem' }],
-        // Tachyons opacity
+        ['gap6', { gap: '3rem' }],
+        // ── Opacity ──
         ['o-0', { opacity: '0' }],
         ['o-10', { opacity: '0.1' }],
         ['o-20', { opacity: '0.2' }],
@@ -397,6 +473,101 @@ const config = {
         ['o-80', { opacity: '0.8' }],
         ['o-90', { opacity: '0.9' }],
         ['o-100', { opacity: '1' }],
-    ]
+        // ── Display ──
+        ['dn', { display: 'none' }],
+        ['db', { display: 'block' }],
+        ['dib', { display: 'inline-block' }],
+        ['di', { display: 'inline' }],
+        ['flex', { display: 'flex' }],
+        ['inline-flex', { display: 'inline-flex' }],
+        ['grid', { display: 'grid' }],
+        ['dg', { display: 'grid' }],
+        // ── White space ──
+        ['nowrap', { 'white-space': 'nowrap' }],
+        ['pre-wrap', { 'white-space': 'pre-wrap' }],
+        // ── Object fit ──
+        ['object-cover', { 'object-fit': 'cover' }],
+        ['object-contain', { 'object-fit': 'contain' }],
+        // ── Pointer events ──
+        ['pointer-events-none', { 'pointer-events': 'none' }],
+        ['pointer-events-auto', { 'pointer-events': 'auto' }],
+        // ── Select ──
+        ['select-none', { 'user-select': 'none' }],
+        ['select-text', { 'user-select': 'text' }],
+        // ── Text colors ──
+        ['white', { color: '#FFFFFF' }],
+        ['black', { color: '#141414' }],
+        ['ink', { color: '#141414' }],
+        ['ink-90', { color: '#2A2A2A' }],
+        ['ink-80', { color: '#3D3D3D' }],
+        ['ink-70', { color: '#575757' }],
+        ['ink-60', { color: '#6E6E6E' }],
+        ['ink-50', { color: '#8C8C8C' }],
+        ['ink-40', { color: '#A0A0A0' }],
+        ['ink-30', { color: '#BDBDBD' }],
+        ['blue-60', { color: '#0D82F5' }],
+        ['blue-70', { color: '#0A66C2' }],
+        ['blue-40', { color: '#7FC0FF' }],
+        ['green-60', { color: '#14AE5C' }],
+        ['green-70', { color: '#0E7A41' }],
+        ['red-60', { color: '#E5484D' }],
+        ['red-70', { color: '#A82A2E' }],
+        ['amber-60', { color: '#E8A200' }],
+        ['amber-700', { color: '#7A5600' }],
+        ['purple-60', { color: '#9C27B0' }],
+        ['purple-700', { color: '#7B1FA2' }],
+        // ── Background colors ──
+        ['bg-white', { background: '#FFFFFF' }],
+        ['bg-black', { background: '#141414' }],
+        ['bg-transparent', { background: 'transparent' }],
+        ['bg-paper-10', { background: '#FCFCFC' }],
+        ['bg-paper-20', { background: '#F5F5F5' }],
+        ['bg-paper-30', { background: '#EBEBEB' }],
+        ['bg-blue-5', { background: '#F0F7FF' }],
+        ['bg-blue-10', { background: '#EDF5FF' }],
+        ['bg-blue-60', { background: '#0D82F5' }],
+        ['bg-blue-70', { background: '#0A66C2' }],
+        ['bg-green-10', { background: '#EAF8F0' }],
+        ['bg-green-60', { background: '#14AE5C' }],
+        ['bg-red-10', { background: '#FDECEB' }],
+        ['bg-red-60', { background: '#E5484D' }],
+        ['bg-amber-10', { background: '#FFF8E6' }],
+        ['bg-amber-20', { background: '#FFEFC4' }],
+        ['bg-purple-10', { background: '#F3E8FF' }],
+        ['bg-ink-100', { background: '#141414' }],
+        ['bg-white-10', { background: 'rgba(255,255,255,0.1)' }],
+        ['bg-white-20', { background: 'rgba(255,255,255,0.2)' }],
+        ['bg-black-50', { background: 'rgba(0,0,0,0.5)' }],
+        ['bg-black-80', { background: 'rgba(0,0,0,0.8)' }],
+        // ── Hover ──
+        ['hover-bg-paper-10:hover', { background: '#FCFCFC' }],
+        ['hover-bg-paper-20:hover', { background: '#F5F5F5' }],
+        ['hover-bg-paper-30:hover', { background: '#EBEBEB' }],
+        ['hover-bg-blue-70:hover', { background: '#0A66C2' }],
+        ['hover-bg-white-10:hover', { background: 'rgba(255,255,255,0.1)' }],
+        ['hover-bg-white-20:hover', { background: 'rgba(255,255,255,0.2)' }],
+        ['hover-ink-100:hover', { color: '#141414' }],
+        ['hover-blue-70:hover', { color: '#0A66C2' }],
+        ['hover-blue-60:hover', { color: '#0D82F5' }],
+        ['hover-o-100:hover', { opacity: '1' }],
+        ['hover-o-80:hover', { opacity: '0.8' }],
+        ['hover-o-70:hover', { opacity: '0.7' }],
+        ['hover-shadow-2:hover', { 'box-shadow': '0 4px 12px rgba(0,0,0,0.08)' }],
+        ['hover-shadow-3:hover', { 'box-shadow': '0 10px 25px rgba(0,0,0,0.1)' }],
+        ['hover-b--blue-60:hover', { 'border-color': '#0D82F5' }],
+        ['hover-b--paper-40:hover', { 'border-color': '#E0E0E0' }],
+        ['hover-scale-105:hover', { transform: 'scale(1.05)' }],
+        ['hover-translate-y--1:hover', { transform: 'translateY(-2px)' }],
+        // ── Active ──
+        ['active-bg-paper-30:active', { background: '#EBEBEB' }],
+        ['active-bg-blue-70:active', { background: '#0A66C2' }],
+        // ── Focus ──
+        ['focus-b--blue-60:focus', { 'border-color': '#0D82F5' }],
+        ['focus-outline-0:focus', { outline: '0' }],
+        ['focus-shadow-focus:focus', { 'box-shadow': '0 0 0 3px rgba(13,130,245,0.15)' }],
+        // ── Disabled ──
+        ['disabled-o-50:disabled', { opacity: '0.5' }],
+        ['disabled-pointer-events-none:disabled', { 'pointer-events': 'none' }],
+    ],
 };
 export default defineConfig(config);

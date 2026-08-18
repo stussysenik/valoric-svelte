@@ -1,6 +1,6 @@
 <script lang="ts">
   import { currentRoute } from '$lib/router.js'
-  import AppShell from '$components/AppShell.svelte'
+  import AppShell from '$lib/components/AppShell.svelte'
   import LandingPage from '$lib/pages/LandingPage.svelte'
   import PricingPage from '$lib/pages/PricingPage.svelte'
   import DashboardPage from '$lib/pages/DashboardPage.svelte'

@@ -4,7 +4,7 @@
 
 import { writable, derived, type Readable } from 'svelte/store'
 import type { App } from '$core/ir.js'
-import { counterTemplate } from '$templates/counter.js'
+import { landingTemplate } from '$templates/landing.js'
 import { serializeApp } from '$core/serialize.js'
 import { parseApp } from '$core/parse.js'
 import { get } from 'svelte/store'
@@ -33,7 +33,7 @@ function saveToStorage(app: App): void {
 }
 
 function createDocumentStore() {
-  const initial = loadFromStorage() ?? counterTemplate()
+  const initial = loadFromStorage() ?? landingTemplate()
   const { subscribe, set, update } = writable<App>(initial)
 
   // Persist on every change
@@ -47,7 +47,7 @@ function createDocumentStore() {
     update,
     get: () => get<App>({ subscribe }),
     load: (app: App) => set(app),
-    reset: () => set(counterTemplate()),
+    reset: () => set(landingTemplate()),
   }
 }
 

@@ -1,5 +1,5 @@
 /* Valoric — Branded Base
-   Minimal reset + design tokens. All utility styling via Tachyons. */
+   Minimal reset + design tokens. All utility styling via Tachyons/UnoCSS. */
 
 :root {
   --ink-100: #141414;
@@ -42,6 +42,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -103,4 +104,86 @@ img {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--ink-30);
+}
+
+/* Smooth transitions for interactive elements */
+button, a, input, select, textarea {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
+}
+
+/* Prevent layout shift on font loading */
+body {
+  font-display: swap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RESPONSIVE UTILITY CLASSES
+   Mobile-first: base styles apply to mobile, these override at breakpoints.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Small (ns): 500px+ */
+@media (min-width: 500px) {
+  .w-33-ns { width: 33.33333%; }
+  .bl-ns { border-left-style: solid; border-left-width: 1px; }
+  .bt-0-ns { border-top-style: none; border-top-width: 0; }
+}
+
+/* Medium (m): 768px+ */
+@media (min-width: 768px) {
+  .w-50-m { width: 50%; }
+  .di-m { display: inline; }
+}
+
+/* Large (l): 1024px+ */
+@media (min-width: 1024px) {
+  /* Display */
+  .db-l { display: block; }
+  .dn-l { display: none; }
+  .flex-l { display: flex; }
+
+  /* Position */
+  .fixed-l { position: fixed; }
+  .absolute-l { position: absolute; }
+
+  /* Width */
+  .w-25-l { width: 25%; }
+  .w-33-l { width: 33.33333%; }
+  .w-50-l { width: 50%; }
+  .w-100-l { width: 100%; }
+
+  /* Spacing */
+  .mt0-l { margin-top: 0; }
+  .ml0-l { margin-left: 0; }
+  .ml5-l { margin-left: 16rem; }
+  .mr0-l { margin-right: 0; }
+
+  .pv4-l { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .pv5-l { padding-top: 2rem; padding-bottom: 2rem; }
+  .pa3-l { padding: 1rem; }
+  .pa4-l { padding: 1.5rem; }
+  .pa5-l { padding: 2rem; }
+  .ph3-l { padding-left: 1rem; padding-right: 1rem; }
+  .ph4-l { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .pl3-l { padding-left: 1rem; }
+  .pr3-l { padding-right: 1rem; }
+  .pt5-l { padding-top: 2rem; }
+  .pb5-l { padding-bottom: 2rem; }
+
+  /* Font size */
+  .f1-l { font-size: 3rem; }
+  .f2-l { font-size: 2.25rem; }
+  .f3-l { font-size: 1.5rem; }
+  .f4-l { font-size: 1.25rem; }
+  .f-headline-l { font-size: 6rem; }
+
+  /* Border */
+  .bl-l { border-left-style: solid; border-left-width: 1px; }
+  .bt-0-l { border-top-style: none; border-top-width: 0; }
+
+  /* Flex */
+  .flex-row-l { flex-direction: row; }
+  .flex-column-l { flex-direction: column; }
+
+  /* Other */
+  .right-3-l { right: 1rem; }
 }

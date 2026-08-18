@@ -24,6 +24,28 @@ import type {
   Feedback,
 } from '../core/asset-graph.js'
 
+// Re-export types for consumers
+export type {
+  AssetGraph,
+  OrgId,
+  Organization,
+  ProjectId,
+  Project,
+  GraphId,
+  GraphRef,
+  OutputId,
+  Output,
+  OutputStatus,
+  MemberId,
+  Member,
+  SeatRole,
+  AuditEntry,
+  AuditAction,
+  LibraryId,
+  Library,
+  Feedback,
+} from '../core/asset-graph.js'
+
 const STORAGE_KEY = 'valoric-asset-graph'
 
 function uid(prefix: string): string {

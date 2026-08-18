@@ -28,3 +28,4 @@ references/oss/
 *.njsproj
 *.sln
 *.sw?
+.vercel

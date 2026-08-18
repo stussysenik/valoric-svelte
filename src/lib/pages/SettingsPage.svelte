@@ -1,179 +1,201 @@
 <script lang="ts">
-  import { org } from '$lib/org.js'
-  import { homeScreen, setHomeScreen, VIEW_STEPS, type HomeScreen } from '$lib/stores/view-system.js'
-  import { router } from '$lib/router.js'
+  import { orgStore, orgMembers, type Role } from '$lib/stores/org-store.js'
+  import { pushToast } from '$lib/stores/ui-store.js'
+  import { homeScreen, setHomeScreen, type HomeScreen } from '$lib/stores/view-system.js'
 
-  let orgName = $state('Acme Corp')
-  let orgSlug = $state('acme')
-  let notifications = $state(true)
-  let darkMode = $state(false)
-  let savedFeedback = $state(false)
+  let orgName = $state($orgStore.name)
+  let orgSlug = $state($orgStore.slug)
+  let inviteEmail = $state('')
+  let inviteRole = $state<Role>('editor')
+  let saved = $state(false)
 
+  let members = $derived($orgMembers)
   let home = $derived($homeScreen)
+
+  function saveOrg() {
+    orgStore.updateSettings({ name: orgName, slug: orgSlug })
+    saved = true
+    pushToast('Organization settings saved', 'success')
+    setTimeout(() => saved = false, 1500)
+  }
+
+  function invite() {
+    if (!inviteEmail.trim()) return
+    const success = orgStore.inviteMember(inviteEmail.trim(), inviteRole)
+    if (success) {
+      pushToast(`Invited ${inviteEmail.trim()}`, 'success')
+      inviteEmail = ''
+    } else {
+      pushToast('Member already exists', 'error')
+    }
+  }
+
+  function removeMember(id: string) {
+    orgStore.removeMember(id)
+    pushToast('Member removed', 'info')
+  }
+
+  function changeRole(id: string, role: Role) {
+    orgStore.setRole(id, role)
+    pushToast('Role updated', 'success')
+  }
 
   function setHome(screen: HomeScreen) {
     setHomeScreen(screen)
+    pushToast(`Home screen set to ${screen}`, 'success')
   }
 
-  function saveSettings() {
-    savedFeedback = true
-    setTimeout(() => savedFeedback = false, 1500)
+  function copyInvite() {
+    const url = typeof window !== 'undefined' ? `${window.location.origin}#/${$orgStore.inviteCode ?? ''}` : '';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(() => {
+        pushToast('Invite link copied', 'success')
+      }).catch(() => {
+        pushToast('Failed to copy', 'error')
+      })
+    }
   }
 </script>
 
 <div class="pa4 pa5-l mw8 center">
-  <h1 class="f2 fw7 mb1">Settings & View System</h1>
-  <p class="ink-70 f5 mb4">Configure your workspace, default view, and home screen behavior.</p>
+  <h1 class="f2 f1-l fw7 mb1">Settings</h1>
+  <p class="ink-70 f5 mb4 lh-copy">Organization, team, and workspace preferences.</p>
 
-  <!-- View System & Home Screen Configuration -->
-  <div class="bg-white br2 pa3 ba b--paper-30 mb4 shadow-sm">
-    <h2 class="f5 fw6 mb2">Default Home Screen</h2>
-    <p class="ink-60 f6 mb3">Choose which screen opens by default when loading Valoric (persisted locally).</p>
-    
-    <div class="flex flex-wrap gap2 mb3">
-      <button
-        class="pa3 br2 ba flex-1 tl pointer transition-all"
-        class:b--blue-60={home === 'editor'}
-        class:bg-blue-10={home === 'editor'}
-        class:b--paper-30={home !== 'editor'}
-        class:bg-white={home !== 'editor'}
-        onclick={() => setHome('editor')}
-      >
-        <div class="flex items-center justify-between mb1">
-          <span class="f5 fw6">Open Editor</span>
-          {#if home === 'editor'}
-            <span class="f7 bg-blue-60 white ph2 pv1 br1 fw6">Active Home</span>
-          {/if}
-        </div>
-        <p class="f7 ink-70 mb0">Direct workspace canvas with live microkernel, instant code emit, and properties.</p>
-      </button>
-
-      <button
-        class="pa3 br2 ba flex-1 tl pointer transition-all"
-        class:b--blue-60={home === 'landing'}
-        class:bg-blue-10={home === 'landing'}
-        class:b--paper-30={home !== 'landing'}
-        class:bg-white={home !== 'landing'}
-        onclick={() => setHome('landing')}
-      >
-        <div class="flex items-center justify-between mb1">
-          <span class="f5 fw6">Landing Page</span>
-          {#if home === 'landing'}
-            <span class="f7 bg-blue-60 white ph2 pv1 br1 fw6">Active Home</span>
-          {/if}
-        </div>
-        <p class="f7 ink-70 mb0">Marketing pitch, free kernel showcase, and legacy jQuery comparison.</p>
-      </button>
-
-      <button
-        class="pa3 br2 ba flex-1 tl pointer transition-all"
-        class:b--blue-60={home === 'dashboard'}
-        class:bg-blue-10={home === 'dashboard'}
-        class:b--paper-30={home !== 'dashboard'}
-        class:bg-white={home !== 'dashboard'}
-        onclick={() => setHome('dashboard')}
-      >
-        <div class="flex items-center justify-between mb1">
-          <span class="f5 fw6">Projects Hub</span>
-          {#if home === 'dashboard'}
-            <span class="f7 bg-blue-60 white ph2 pv1 br1 fw6">Active Home</span>
-          {/if}
-        </div>
-        <p class="f7 ink-70 mb0">Multi-tenant dashboard with recent projects, team invite, and quick actions.</p>
-      </button>
-    </div>
-
-    <!-- Pipeline order view preview -->
-    <div class="pt3 bt b--paper-30">
-      <span class="f7 fw6 ink-70 uppercase db mb2">View Pipeline Sequence (Quick navigation order)</span>
-      <div class="flex flex-wrap gap1">
-        {#each VIEW_STEPS as step, i}
-          <button
-            class="pa2 bg-paper-20 br1 bn f7 ink-80 pointer hover-bg-paper-30 flex items-center gap1"
-            onclick={() => router.navigate(step.route)}
-          >
-            <span>{step.icon}</span>
-            <span>{i + 1}. {step.label}</span>
-          </button>
-        {/each}
-      </div>
+  <!-- Home screen preference -->
+  <div class="bg-white br2 pa3 ba b--paper-30 mb4 shadow-1">
+    <h2 class="f5 fw6 mb2">Home screen</h2>
+    <p class="ink-50 f7 mb3">Choose what opens when you visit Valoric.</p>
+    <div class="flex flex-wrap gap2">
+      {#each [['landing', 'Landing Page'], ['editor', 'Editor'], ['dashboard', 'Projects Hub']] as [id, label]}
+        <button
+          class="pa2 ph3 br2 ba f6 pointer flex-1 transition-all"
+          class:b--blue-60={home === id}
+          class:bg-blue-10={home === id}
+          class:blue-70={home === id}
+          class:b--paper-30={home !== id}
+          class:bg-white={home !== id}
+          class:ink-70={home !== id}
+          onclick={() => setHome(id as HomeScreen)}
+        >
+          {home === id ? '★ ' : ''}{label}
+        </button>
+      {/each}
     </div>
   </div>
 
   <!-- Organization -->
-  <div class="bg-white br2 pa3 ba b--paper-30 mb4">
+  <div class="bg-white br2 pa3 ba b--paper-30 mb4 shadow-1">
     <h2 class="f5 fw6 mb3">Organization</h2>
-    <div class="flex flex-wrap">
-      <div class="w-100 w-50-l pa2">
-        <label for="org-name" class="f6 ink-70 db mb1">Name</label>
-        <input
-          id="org-name"
-          bind:value={orgName}
-          class="w-100 pa2 br2 ba b--paper-40 bg-paper-20 outline-0"
-        />
+    <div class="flex flex-wrap gap3 mb3">
+      <div class="w-100 w-50-l flex-1">
+        <label for="org-name" class="f7 ink-50 db mb1">Name</label>
+        <input id="org-name" bind:value={orgName} class="w-100 pa2 br2 ba b--paper-40 f6 outline-0 focus-b--blue-60 transition-all" />
       </div>
-      <div class="w-100 w-50-l pa2">
-        <label for="org-slug" class="f6 ink-70 db mb1">Slug</label>
-        <input
-          id="org-slug"
-          bind:value={orgSlug}
-          class="w-100 pa2 br2 ba b--paper-40 bg-paper-20 outline-0"
-        />
+      <div class="w-100 w-50-l flex-1">
+        <label for="org-slug" class="f7 ink-50 db mb1">Slug</label>
+        <input id="org-slug" bind:value={orgSlug} class="w-100 pa2 br2 ba b--paper-40 f6 outline-0 focus-b--blue-60 transition-all" />
       </div>
+    </div>
+    {#if $orgStore.domain}
+      <div class="mb3">
+        <span class="f7 ink-50 db mb1">Custom domain</span>
+        <div class="flex items-center gap2">
+          <span class="f6 mono">{$orgStore.domain}</span>
+          <span class="f7 bg-green-10 green-70 ph2 pv1 br1">Verified</span>
+        </div>
+      </div>
+    {/if}
+    <div class="flex items-center gap3">
+      <button class="bg-blue-60 white pa2 ph3 br2 bn f6 fw6 pointer hover-bg-blue-70 transition-all" onclick={saveOrg}>Save</button>
+      {#if saved}
+        <span class="f6 green-70 fw6">Saved ✓</span>
+      {/if}
+    </div>
+  </div>
+
+  <!-- Team members -->
+  <div class="bg-white br2 pa3 ba b--paper-30 mb4 shadow-1">
+    <h2 class="f5 fw6 mb3">Team members <span class="ink-50 f7">({members.length})</span></h2>
+    <div class="overflow-x-auto">
+      <table class="w-100 f6 collapse">
+        <thead>
+          <tr class="bg-paper-20">
+            <th class="tl pa2 f7">Email</th>
+            <th class="tl pa2 f7">Role</th>
+            <th class="tl pa2 f7 dn di-m">Joined</th>
+            <th class="tr pa2 f7">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each members as m (m.id)}
+            <tr class="bt b--paper-30">
+              <td class="pa2">{m.email}</td>
+              <td class="pa2">
+                <select
+                  value={m.role}
+                  onchange={(e) => changeRole(m.id, e.currentTarget.value as Role)}
+                  class="pa1 br1 ba b--paper-40 f7 outline-0"
+                >
+                  <option value="owner">Owner</option>
+                  <option value="admin">Admin</option>
+                  <option value="editor">Editor</option>
+                  <option value="viewer">Viewer</option>
+                </select>
+              </td>
+              <td class="pa2 ink-50 dn di-m">{new Date(m.joinedAt).toLocaleDateString()}</td>
+              <td class="pa2 tr">
+                {#if m.role !== 'owner'}
+                  <button class="f7 red-60 bn bg-transparent pointer hover-red-70 transition-all" onclick={() => removeMember(m.id)}>Remove</button>
+                {/if}
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Invite -->
+    <div class="bt b--paper-30 pt3">
+      <h3 class="f6 fw6 mb2">Invite member</h3>
+      <div class="flex flex-wrap gap2">
+        <input
+          bind:value={inviteEmail}
+          placeholder="colleague@company.com"
+          type="email"
+          class="pa2 br2 ba b--paper-40 f6 outline-0 flex-1 min-w4"
+          onkeydown={(e) => e.key === 'Enter' && invite()}
+        />
+        <select bind:value={inviteRole} class="pa2 br2 ba b--paper-40 f6 outline-0">
+          <option value="editor">Editor</option>
+          <option value="admin">Admin</option>
+          <option value="viewer">Viewer</option>
+        </select>
+        <button class="bg-blue-60 white pa2 ph3 br2 bn f6 fw6 pointer hover-bg-blue-70 transition-all" onclick={invite}>Invite</button>
+      </div>
+      {#if $orgStore.inviteCode}
+        <button class="mt2 f7 ink-50 bn bg-transparent pointer underline hover-blue-60 transition-all" onclick={copyInvite}>
+          Copy invite link
+        </button>
+      {/if}
     </div>
   </div>
 
   <!-- Preferences -->
-  <div class="bg-white br2 pa3 ba b--paper-30 mb4">
-    <h2 class="f5 fw6 mb3">Preferences</h2>
+  <div class="bg-white br2 pa3 ba b--paper-30 shadow-1">
+    <h2 class="f5 fw6 mb3">Workspace preferences</h2>
     <div class="flex items-center justify-between mb2">
       <div>
-        <p class="f6 fw6 mb0">Email notifications</p>
-        <p class="ink-50 f7">Get notified when projects change</p>
+        <p class="f6 fw6 mb0">Default editor view</p>
+        <p class="ink-50 f7">What to show when opening the editor</p>
       </div>
-      <button
-        class="pa2 br2 bn f6 pointer"
-        class:bg-blue-60={notifications}
-        class:white={notifications}
-        class:bg-paper-30={!notifications}
-        onclick={() => notifications = !notifications}
-      >
-        {notifications ? 'On' : 'Off'}
-      </button>
+      <span class="f7 bg-paper-20 ink-50 ph2 pv1 br1">Visual</span>
     </div>
     <div class="flex items-center justify-between">
       <div>
-        <p class="f6 fw6 mb0">Dark mode</p>
-        <p class="ink-50 f7">Use dark theme (coming soon)</p>
+        <p class="f6 fw6 mb0">Auto-save</p>
+        <p class="ink-50 f7">Save to local ledger on every change</p>
       </div>
-      <button
-        class="pa2 br2 bn f6 pointer"
-        class:bg-blue-60={darkMode}
-        class:white={darkMode}
-        class:bg-paper-30={!darkMode}
-        onclick={() => darkMode = !darkMode}
-      >
-        {darkMode ? 'On' : 'Off'}
-      </button>
+      <span class="f7 bg-green-10 green-70 ph2 pv1 br1">On</span>
     </div>
-  </div>
-
-  <!-- Team -->
-  <div class="bg-white br2 pa3 ba b--paper-30 mb4">
-    <h2 class="f5 fw6 mb3">Team members</h2>
-    <p class="ink-50 f6">Team management coming in Business tier.</p>
-  </div>
-
-  <!-- Save -->
-  <div class="flex items-center gap3">
-    <button
-      class="bg-blue-60 white pa2 ph4 br2 bn f6 fw6 pointer hover-bg-blue-70"
-      onclick={saveSettings}
-    >
-      Save changes
-    </button>
-    {#if savedFeedback}
-      <span class="f6 green-600 fw6">Preferences updated ✓</span>
-    {/if}
   </div>
 </div>

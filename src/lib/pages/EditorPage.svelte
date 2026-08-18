@@ -6,9 +6,15 @@
   import { router } from '$lib/router.js'
   import { document } from '$lib/stores/document.js'
   import { editorMode, setEditorMode, type EditorViewMode } from '$lib/stores/view-system.js'
+  import { status, STATUS_FLOW, nextActionLabel, canAdvance, canGoBack } from '$lib/stores/status.js'
+  import { orgStore } from '$lib/stores/org-store.js'
+  import { assetGraph } from '$lib/stores/asset-graph.js'
+  import { pushToast } from '$lib/stores/ui-store.js'
+  import { exportHtml, exportDocument } from '$core/io.js'
 
   let activeMode = $derived($editorMode)
   let saved = $state(false)
+  let showExport = $state(false)
 
   function handleModeChange(newMode: EditorViewMode) {
     setEditorMode(newMode)
@@ -18,30 +24,102 @@
     saved = true
     setTimeout(() => saved = false, 1200)
   }
+
+  function advanceStatus() {
+    const next = STATUS_FLOW[$status].next
+    if (next === 'review') status.submit()
+    else if (next === 'approved') status.approve()
+    else if (next === 'shipped') status.ship()
+    pushToast(`Status: ${STATUS_FLOW[$status].label}`, 'success')
+  }
+
+  function revertStatus() {
+    const prev = STATUS_FLOW[$status].prev
+    if (prev === 'review') status.submit()
+    else if (prev === 'draft') status.reject()
+    else if (prev === 'approved') status.approve()
+    pushToast(`Status: ${STATUS_FLOW[$status].label}`, 'info')
+  }
+
+  function handleExportHtml() {
+    exportHtml($document.root, null)
+    showExport = false
+    pushToast('HTML exported', 'success')
+  }
+
+  function handleExportJson() {
+    exportDocument($document)
+    showExport = false
+    pushToast('IR document exported', 'success')
+  }
 </script>
 
 <div class="flex flex-column h-100">
   <Toolbar
     name="Marketing Landing Page"
-    status="draft"
+    status={$status}
     mode={activeMode}
     onSave={save}
     onMode={handleModeChange}
     onBack={() => router.navigate('dashboard')}
   />
 
+  <!-- Approval workflow bar -->
+  <div class="bg-white bb b--paper-30 pa2 ph3-l flex items-center justify-between flex-wrap gap2">
+    <div class="flex items-center gap2 flex-wrap">
+      {#each Object.entries(STATUS_FLOW) as [key, info], i}
+        <div class="flex items-center gap1">
+          <span
+            class="pa1 ph2 br1 f7 fw6"
+            class:bg-blue-10={$status === key && key === 'draft'}
+            class:bg-amber-10={$status === key && key === 'review'}
+            class:bg-green-10={$status === key && key === 'approved'}
+            class:bg-purple-10={$status === key && key === 'shipped'}
+            class:blue-70={$status === key && key === 'draft'}
+            class:amber-700={$status === key && key === 'review'}
+            class:green-70={$status === key && key === 'approved'}
+            class:purple-700={$status === key && key === 'shipped'}
+            class:ink-40={$status !== key}
+          >
+            {info.label}
+          </span>
+          {#if i < Object.keys(STATUS_FLOW).length - 1}
+            <span class="ink-30 f7">→</span>
+          {/if}
+        </div>
+      {/each}
+    </div>
+    <div class="flex items-center gap2">
+      {#if $canGoBack}
+        <button class="bg-paper-20 pa1 ph2 br1 f7 pointer hover-bg-paper-30 transition-all" onclick={revertStatus}>← Back</button>
+      {/if}
+      {#if $canAdvance}
+        <button class="bg-blue-60 white pa1 ph2 br1 f7 fw6 pointer hover-bg-blue-70 transition-all" onclick={advanceStatus}>
+          {$nextActionLabel}
+        </button>
+      {/if}
+      <button class="bg-paper-20 pa1 ph2 br1 f7 pointer relative hover-bg-paper-30 transition-all" onclick={() => showExport = !showExport}>
+        Export
+      </button>
+      {#if showExport}
+        <div class="absolute right-3-l right-0 top-100 bg-white br2 ba b--paper-30 shadow-3 z-50 pa2 flex flex-column" style="min-width:160px">
+          <button class="tl pa2 f7 bg-transparent bn pointer hover-bg-paper-20 br1 transition-all" onclick={handleExportHtml}>Export HTML</button>
+          <button class="tl pa2 f7 bg-transparent bn pointer hover-bg-paper-20 br1 transition-all" onclick={handleExportJson}>Export IR JSON</button>
+        </div>
+      {/if}
+    </div>
+  </div>
+
   <div class="flex flex-1 overflow-hidden">
-    <!-- Main canvas / code / graph / IR -->
     <div class="flex-1 flex flex-column overflow-hidden">
       <Canvas mode={activeMode} />
     </div>
-
-    <!-- Right panel: properties + prompt (visible on desktop) -->
-    <div class="dn db-l w-50 border-left border-paper-30 bg-white flex flex-column">
+    <!-- Side panel: hidden on small, visible on large -->
+    <div class="dn db-l w5 bg-white flex flex-column bl b--paper-30">
       <div class="flex-1 overflow-auto">
         <PropertyPanel />
       </div>
-      <div class="border-top border-paper-30">
+      <div class="bt b--paper-30">
         <PromptPanel />
       </div>
     </div>
@@ -49,7 +127,7 @@
 </div>
 
 {#if saved}
-  <div class="fixed bottom-4 right-4 bg-green-600 white pa2 br2 f7 shadow-lg z-50">
+  <div class="fixed bottom-4 right-4 bg-green-600 white pa2 br2 f7 shadow-3 z-50">
     Saved to Local Ledger ✓
   </div>
 {/if}

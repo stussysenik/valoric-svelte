@@ -44,23 +44,23 @@
   }
 </script>
 
-<div class="bg-white bb b--paper-30 pa2 flex flex-wrap items-center justify-between gap2 select-none">
+<div class="bg-white bb b--paper-30 pa2 ph3-l flex flex-wrap items-center justify-between gap2 select-none">
   <!-- Left: Navigation & Document Status -->
-  <div class="flex items-center gap2">
+  <div class="flex items-center gap2 flex-wrap">
     <button
-      class="bg-transparent bn f5 pointer pa1 br2 hover-bg-paper-20"
+      class="bg-transparent bn f5 pointer pa1 br2 hover-bg-paper-20 transition-all"
       onclick={onBack}
       aria-label="Back to dashboard"
       title="Back to Dashboard"
     >
       ←
     </button>
-    <span class="f5 fw6">{name}</span>
+    <span class="f5 fw6 nowrap">{name}</span>
     <span class="bg-paper-20 ink-50 ph2 pv1 br2 f7 fw6 ttc">{status}</span>
 
     <!-- Home screen toggle -->
     <button
-      class="pa1 ph2 br2 bn f7 pointer ml2"
+      class="pa1 ph2 br2 bn f7 pointer ml1 transition-all"
       class:bg-blue-10={home === 'editor'}
       class:blue-60={home === 'editor'}
       class:bg-paper-20={home !== 'editor'}
@@ -76,7 +76,7 @@
   <div class="flex items-center bg-paper-20 pa1 br2 gap1">
     {#each modes as m}
       <button
-        class="pa1 ph2 br1 bn f7 pointer"
+        class="pa1 ph2 br1 bn f7 pointer transition-all"
         class:bg-white={mode === m.id}
         class:fw6={mode === m.id}
         class:shadow-sm={mode === m.id}
@@ -94,7 +94,7 @@
   <div class="flex items-center gap2">
     <div class="flex items-center bg-paper-20 br2 pa1 gap1">
       <button
-        class="bg-transparent bn f7 pa1 ph2 pointer ink-70 hover-bg-white br1"
+        class="bg-transparent bn f7 pa1 ph2 pointer ink-70 hover-bg-white br1 transition-all"
         onclick={stepPrev}
         title="Go to previous view in pipeline"
       >
@@ -102,7 +102,7 @@
       </button>
       <span class="f7 ink-40">|</span>
       <button
-        class="bg-transparent bn f7 pa1 ph2 pointer ink-70 hover-bg-white br1"
+        class="bg-transparent bn f7 pa1 ph2 pointer ink-70 hover-bg-white br1 transition-all"
         onclick={stepNext}
         title="Go to next view in pipeline"
       >
@@ -111,7 +111,7 @@
     </div>
 
     <button
-      class="bg-blue-60 white pa2 ph3 br2 bn f6 pointer hover-bg-blue-70"
+      class="bg-blue-60 white pa2 ph3 br2 bn f6 pointer hover-bg-blue-70 transition-all"
       onclick={onSave}
     >
       Save
