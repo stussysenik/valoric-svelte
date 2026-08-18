@@ -1,1 +1,2 @@
 2026-08-18T03:30+02:00 TEACHER Set up factory infrastructure and wrote 4 OpenSpec changes for wave 2
+2026-08-18T03:55+02:00 STUDENT implemented interactive-canvas: pan/zoom camera, draggable nodes, add-node palette, delete via keyboard. 3 phases complete. svelte-check 0 errors, 174 tests pass, build OK. Board advanced to live-preview-pane.

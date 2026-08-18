@@ -23,6 +23,16 @@ import type {
   Library,
   Feedback,
 } from '../core/asset-graph.js'
+import {
+  OrgId as OrgIdCtor,
+  ProjectId as ProjectIdCtor,
+  GraphId as GraphIdCtor,
+  OutputId as OutputIdCtor,
+  MemberId as MemberIdCtor,
+  AuditId as AuditIdCtor,
+  LibraryId as LibraryIdCtor,
+  FeedbackId as FeedbackIdCtor,
+} from '../core/ids.js'
 
 // Re-export types for consumers
 export type {
@@ -85,7 +95,7 @@ function createAssetGraphStore() {
       ...g,
       auditLog: [
         ...g.auditLog,
-        { id: uid('aud'), orgId, actor, action, target, timestamp: Date.now() },
+        { id: AuditIdCtor(uid('aud')), orgId, actor, action, target, timestamp: Date.now() },
       ],
     }))
   }
@@ -96,8 +106,8 @@ function createAssetGraphStore() {
     // --- Organization ---
 
     createOrg(name: string, ownerEmail: string): OrgId {
-      const orgId = uid('org')
-      const ownerId = uid('mem')
+      const orgId = OrgIdCtor(uid('org'))
+      const ownerId = MemberIdCtor(uid('mem'))
       const member: Member = {
         id: ownerId,
         orgId,
@@ -119,7 +129,7 @@ function createAssetGraphStore() {
         organizations: [...g.organizations, org],
         auditLog: [
           ...g.auditLog,
-          { id: uid('aud'), orgId, actor: ownerId, action: 'org.created', target: orgId, timestamp: Date.now() },
+          { id: AuditIdCtor(uid('aud')), orgId, actor: ownerId, action: 'org.created', target: orgId, timestamp: Date.now() },
         ],
       }))
       return orgId
@@ -137,7 +147,7 @@ function createAssetGraphStore() {
     // --- Members ---
 
     inviteMember(orgId: OrgId, email: string, role: SeatRole, actor: MemberId): MemberId {
-      const memberId = uid('mem')
+      const memberId = MemberIdCtor(uid('mem'))
       const member: Member = { id: memberId, orgId, email, role, joinedAt: Date.now() }
       update((g) => ({
         ...g,
@@ -179,7 +189,7 @@ function createAssetGraphStore() {
     // --- Project ---
 
     createProject(orgId: OrgId, name: string, description: string, actor: MemberId): ProjectId {
-      const projectId = uid('proj')
+      const projectId = ProjectIdCtor(uid('proj'))
       const project: Project = {
         id: projectId,
         orgId,
@@ -221,7 +231,7 @@ function createAssetGraphStore() {
     // --- Graph ---
 
     createGraph(orgId: OrgId, projectId: ProjectId, name: string, actor: MemberId): GraphId {
-      const graphId = uid('graph')
+      const graphId = GraphIdCtor(uid('graph'))
       const ref: GraphRef = {
         id: graphId,
         name,
@@ -267,7 +277,7 @@ function createAssetGraphStore() {
       url: string,
       actor: MemberId,
     ): OutputId {
-      const outputId = uid('out')
+      const outputId = OutputIdCtor(uid('out'))
       const output: Output = {
         id: outputId,
         projectId,
@@ -307,7 +317,7 @@ function createAssetGraphStore() {
     },
 
     addFeedback(orgId: OrgId, projectId: ProjectId, outputId: OutputId, author: MemberId, body: string) {
-      const feedback: Feedback = { id: uid('fb'), author, body, createdAt: Date.now() }
+      const feedback: Feedback = { id: FeedbackIdCtor(uid('fb')), author, body, createdAt: Date.now() }
       update((g) => ({
         ...g,
         projects: g.projects.map((p) =>
@@ -327,7 +337,7 @@ function createAssetGraphStore() {
     // --- Library ---
 
     createLibrary(orgId: OrgId, name: string, actor: MemberId): LibraryId {
-      const libId = uid('lib')
+      const libId = LibraryIdCtor(uid('lib'))
       const lib: Library = { id: libId, name, entries: [] }
       update((g) => ({
         ...g,

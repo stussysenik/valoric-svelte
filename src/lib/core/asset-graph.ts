@@ -2,17 +2,28 @@
 // Organization → Project → Graph → Output.
 // Per references/patterns/asset-graph.md and spec 04.
 
-// ---------------------------------------------------------------------------
-// Identity
-// ---------------------------------------------------------------------------
+import {
+  type OrgId,
+  type ProjectId,
+  type GraphId,
+  type OutputId,
+  type MemberId,
+  type LibraryId,
+  type AuditId,
+  type FeedbackId,
+} from './ids.js'
 
-export type OrgId = string
-export type ProjectId = string
-export type GraphId = string
-export type OutputId = string
-export type MemberId = string
-export type LibraryId = string
-export type AuditId = string
+// Re-export for backward compatibility
+export type {
+  OrgId,
+  ProjectId,
+  GraphId,
+  OutputId,
+  MemberId,
+  LibraryId,
+  AuditId,
+  FeedbackId,
+}
 
 // ---------------------------------------------------------------------------
 // Organization — the tenant
@@ -79,7 +90,7 @@ export interface GraphRef {
 export type OutputStatus = 'draft' | 'review' | 'approved' | 'shipped'
 
 export interface Feedback {
-  readonly id: string
+  readonly id: FeedbackId
   readonly author: MemberId
   readonly body: string
   readonly createdAt: number

@@ -70,7 +70,7 @@ describe('graphToIr', () => {
     expect(ir!.cells.length).toBeGreaterThanOrEqual(2)
     const cellIds = ir!.cells.map((c) => c.id)
     expect(cellIds).toContain('clicked')
-    expect(cellIds).toContain('inputVal')
+    expect(cellIds).toContain('input-val')
   })
 
   it('maps all node kinds correctly', () => {

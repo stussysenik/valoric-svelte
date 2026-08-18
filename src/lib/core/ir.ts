@@ -8,15 +8,10 @@
 //
 // Faithful port of kernel/ir/Ir.hx and valoric-flutter/lib/src/ir/ir.dart.
 
-// ---------------------------------------------------------------------------
-// Identity types — validated at parse time, trusted thereafter.
-// ---------------------------------------------------------------------------
+import { type NodeId, type CellId, type KnotVector } from './ids.js'
 
-/** [a-z][a-z0-9-]{0,63}; unique per tree. */
-export type NodeId = string
-
-/** same charset, separate namespace, unique per app. */
-export type CellId = string
+// Re-export for backward compatibility
+export type { NodeId, CellId, KnotVector }
 
 // ---------------------------------------------------------------------------
 // Closed word enums (string literal unions).
@@ -62,7 +57,7 @@ export interface Field {
 export type Step =
   | { t: 'PKey'; k: string }
   | { t: 'PField'; name: string }
-  | { t: 'PRow' }
+  | { t: 'PRow'; key: string }
 
 export type Expr =
   | { t: 'XLit'; v: Val }
@@ -153,7 +148,7 @@ export type NodeKind =
   | { t: 'NGrid'; cols: Cols; gap: SpaceRank; kids: ChildEntry[] }
   | { t: 'NCheckout'; handler: string }
   | { t: 'NPath'; degree: number; from: Expr }
-  | { t: 'NSurface'; degreeU: number; degreeV: number; knotsU: number[]; knotsV: number[]; from: Expr }
+  | { t: 'NSurface'; degreeU: number; degreeV: number; knotsU: KnotVector; knotsV: KnotVector; from: Expr }
 
 export interface Cell {
   readonly id: CellId
@@ -173,7 +168,6 @@ export interface App {
   readonly edges: EdgeData[]
   readonly root: NodeKind
   readonly clock?: string
-  readonly fork?: unknown
 }
 
 // ---------------------------------------------------------------------------

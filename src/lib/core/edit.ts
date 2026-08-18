@@ -1,7 +1,97 @@
 // Edit — pure IR mutations. Every edit returns a new tree.
 // No mutation in place. The document store replaces the root.
 
-import type { App, NodeKind, ChildEntry, SpaceRank, Dir } from '$core/ir.js'
+import type { App, NodeKind, ChildEntry, SpaceRank, Dir, NodeId } from '$core/ir.js'
+import { NodeId as NodeIdCtor, CellId as CellIdCtor } from '$core/ids.js'
+
+// ---------------------------------------------------------------------------
+// ID generation
+// ---------------------------------------------------------------------------
+
+let idCounter = 0
+
+/** Generate a unique node id. */
+export function generateId(prefix: string = 'node'): NodeId {
+  idCounter += 1
+  const ts = Date.now().toString(36)
+  return NodeIdCtor(`${prefix}-${ts}-${idCounter}`)
+}
+
+// ---------------------------------------------------------------------------
+// Node creation
+// ---------------------------------------------------------------------------
+
+/** Default node constructors for each kind. */
+export function defaultNode(kind: string): NodeKind {
+  switch (kind) {
+    case 'NStack':
+      return { t: 'NStack', dir: 'dv', gap: 'between', kids: [] }
+    case 'NText':
+      return { t: 'NText', content: 'New text' }
+    case 'NButton':
+      return { t: 'NButton', label: 'Button', act: { t: 'AIncr', cell: CellIdCtor('root') } }
+    case 'NInput':
+      return { t: 'NInput', cell: CellIdCtor('root'), placeholder: 'Type here...' }
+    case 'NImg':
+      return { t: 'NImg', src: 'https://placehold.co/200x120?text=Image', alt: 'Image' }
+    case 'NGrid':
+      return { t: 'NGrid', cols: 'c2', gap: 'between', kids: [] }
+    default:
+      return { t: 'NText', content: 'New node' }
+  }
+}
+
+/**
+ * Add a new node to the screen root. Returns a new tree.
+ * The node is appended as a child of the root with a generated id.
+ */
+export function addNode(app: App, kind: string, x: number = 100, y: number = 100): App {
+  const id = generateId(kind.toLowerCase().slice(1))
+  const node = defaultNode(kind)
+  if (app.root.t !== 'NScreen') return app
+  const entry: ChildEntry = { id, pos: nextPos(app.root.kids), k: node }
+  return {
+    ...app,
+    root: {
+      ...app.root,
+      kids: [...app.root.kids, entry],
+    },
+  }
+}
+
+function nextPos(kids: ChildEntry[]): string {
+  // Simple position: 'a', 'b', 'c', ...
+  const code = 'a'.charCodeAt(0) + kids.length
+  return String.fromCharCode(code)
+}
+
+/**
+ * Remove a node by id from the tree. Returns a new tree.
+ */
+export function removeNode(app: App, id: string): App {
+  if (app.root.t === 'NScreen' && id === 'root') return app
+  const newRoot = removeChild(app.root, id)
+  return newRoot === app.root ? app : { ...app, root: newRoot }
+}
+
+function removeChild(node: NodeKind, id: string): NodeKind {
+  const kids = kidsOf(node)
+  if (!kids) return node
+  const idx = kids.findIndex((kid) => kid.id === id)
+  if (idx !== -1) {
+    const newKids = [...kids.slice(0, idx), ...kids.slice(idx + 1)]
+    return setKids(node, newKids)
+  }
+  // Recurse into children
+  let changed = false
+  const newKids: ChildEntry[] = kids.map((kid) => {
+    const newK = removeChild(kid.k, id)
+    if (newK !== kid.k) changed = true
+    return { ...kid, k: newK }
+  })
+  if (!changed) return node
+  return setKids(node, newKids)
+}
 
 /**
  * Transform the node at `id` using `fn`. Returns a new tree.

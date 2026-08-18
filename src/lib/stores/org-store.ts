@@ -2,11 +2,13 @@
 // Local-first: persists to localStorage. Replaces the legacy org.ts.
 
 import { writable, derived, get, type Readable } from 'svelte/store'
+import { OrgId as OrgIdCtor, MemberId as MemberIdCtor } from '../core/ids.js'
+import type { OrgId, MemberId } from '../core/ids.js'
 
 export type Role = 'owner' | 'admin' | 'editor' | 'viewer'
 
 export interface OrgMember {
-  id: string
+  id: MemberId
   email: string
   role: Role
   joinedAt: number
@@ -14,7 +16,7 @@ export interface OrgMember {
 }
 
 export interface Org {
-  id: string
+  id: OrgId
   name: string
   slug: string
   domain: string
@@ -32,12 +34,12 @@ function uid(prefix: string): string {
 
 function defaultOrg(): Org {
   return {
-    id: uid('org'),
+    id: OrgIdCtor(uid('org')),
     name: 'My Workspace',
     slug: 'my-workspace',
     domain: '',
     members: [
-      { id: uid('u'), email: 'you@company.com', role: 'owner', joinedAt: Date.now(), name: 'You' },
+      { id: MemberIdCtor(uid('u')), email: 'you@company.com', role: 'owner', joinedAt: Date.now(), name: 'You' },
     ],
     plan: 'free',
     createdAt: Date.now(),
@@ -92,11 +94,11 @@ export const orgStore = {
   /** Create a brand new org (used in onboarding). */
   create: (name: string, email: string): Org => {
     const org: Org = {
-      id: uid('org'),
+      id: OrgIdCtor(uid('org')),
       name,
       slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       domain: '',
-      members: [{ id: uid('u'), email, role: 'owner', joinedAt: Date.now(), name: 'You' }],
+      members: [{ id: MemberIdCtor(uid('u')), email, role: 'owner', joinedAt: Date.now(), name: 'You' }],
       plan: 'free',
       createdAt: Date.now(),
       inviteCode: uid('inv').slice(0, 8),
@@ -114,7 +116,7 @@ export const orgStore = {
     let added = false
     update((org) => {
       if (org.members.some((m) => m.email === email)) return org
-      const member: OrgMember = { id: uid('u'), email, role, joinedAt: Date.now() }
+      const member: OrgMember = { id: MemberIdCtor(uid('u')), email, role, joinedAt: Date.now() }
       added = true
       return { ...org, members: [...org.members, member] }
     })

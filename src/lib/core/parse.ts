@@ -16,6 +16,11 @@ import {
   type Ty,
   type Val,
 } from './ir.js'
+import {
+  NodeId,
+  CellId,
+  KnotVector,
+} from './ids.js'
 
 const ID_RE = /^[a-z][a-z0-9-]{0,63}$/
 const DIRS = ['dh', 'dv'] as const
@@ -64,7 +69,7 @@ function readCell(v: JsonValue, path: string): Result<Cell> {
   const ty = readTy(req(o.value, 'ty', path), `${path}.ty`)
   if (!ty.ok) return ty
 
-  const cell: { id: string; ty: Ty; init?: Val; from?: Expr } = { id: id.value, ty: ty.value }
+  const cell: { id: CellId; ty: Ty; init?: Val; from?: Expr } = { id: CellId(id.value), ty: ty.value }
 
   if (o.value.init !== undefined) {
     const init = readVal(o.value.init, `${path}.init`, ty.value)
@@ -88,8 +93,8 @@ function readEdge(v: JsonValue, path: string): Result<EdgeData> {
 function readSource(v: JsonValue, path: string): Result<Source> {
   const s = readString(v, path)
   if (!s.ok) return s
-  if (s.value.startsWith('.')) return okAs<Source>({ t: 'SField', name: s.value.slice(1) })
-  if (ID_RE.test(s.value)) return okAs<Source>({ t: 'SCell', id: s.value })
+  if (s.value.startsWith('.')) return ok({ t: 'SField' as const, name: s.value.slice(1) })
+  if (ID_RE.test(s.value)) return ok({ t: 'SCell' as const, id: CellId(s.value) })
   return fail('G1Shape', path, `invalid source: "${s.value}"`)
 }
 
@@ -202,12 +207,12 @@ function readExpr(v: JsonValue, path: string): Result<Expr> {
     case 'XCell': {
       const c = readId(req(o.value, 'c', path), `${path}.c`)
       if (!c.ok) return c
-      return okAs<Expr>({ t: 'XCell', c: c.value })
+      return ok({ t: 'XCell' as const, c: CellId(c.value) })
     }
     case 'XField': {
       const name = readString(req(o.value, 'name', path), `${path}.name`)
       if (!name.ok) return name
-      return okAs<Expr>({ t: 'XField', name: name.value })
+      return ok({ t: 'XField' as const, name: name.value })
     }
     case 'XBin': {
       const op = readEnum(req(o.value, 'op', path), BINS, `${path}.op`)
@@ -216,14 +221,14 @@ function readExpr(v: JsonValue, path: string): Result<Expr> {
       if (!lR.ok) return lR
       const rR = readExpr(req(o.value, 'r', path), `${path}.r`)
       if (!rR.ok) return rR
-      return okAs<Expr>({ t: 'XBin', op: op.value, l: lR.value, r: rR.value })
+      return ok({ t: 'XBin' as const, op: op.value, l: lR.value, r: rR.value })
     }
     case 'XFn': {
       const fR = readFn(req(o.value, 'f', path), `${path}.f`)
       if (!fR.ok) return fR
       const ofR = readExpr(req(o.value, 'of', path), `${path}.of`)
       if (!ofR.ok) return ofR
-      return okAs<Expr>({ t: 'XFn', f: fR.value, of: ofR.value })
+      return ok({ t: 'XFn' as const, f: fR.value, of: ofR.value })
     }
     default:
       return fail('G1Shape', path, `unknown expr type: "${String(t)}"`)
@@ -301,26 +306,26 @@ function readAction(v: JsonValue, path: string): Result<ActionData> {
       if (!cell.ok) return cell
       const to = readLitVal(req(o.value, 'to', path), `${path}.to`)
       if (!to.ok) return to
-      return okAs<ActionData>({ t: 'ASet', cell: cell.value, to: to.value })
+      return ok({ t: 'ASet' as const, cell: CellId(cell.value), to: to.value })
     }
     case 'AToggle':
-      return okAs<ActionData>({ t: 'AToggle', path: { root: 'root', steps: [] } })
+      return ok({ t: 'AToggle' as const, path: { root: CellId('root'), steps: [] } })
     case 'AIncr': {
       const cell = readId(req(o.value, 'cell', path), `${path}.cell`)
       if (!cell.ok) return cell
-      return okAs<ActionData>({ t: 'AIncr', cell: cell.value })
+      return ok({ t: 'AIncr' as const, cell: CellId(cell.value) })
     }
     case 'AAppend': {
       const list = readId(req(o.value, 'list', path), `${path}.list`)
       if (!list.ok) return list
       const seq = readId(req(o.value, 'seq', path), `${path}.seq`)
       if (!seq.ok) return seq
-      return okAs<ActionData>({ t: 'AAppend', list: list.value, seq: seq.value, fields: [] })
+      return ok({ t: 'AAppend' as const, list: CellId(list.value), seq: CellId(seq.value), fields: [] })
     }
     case 'ADrop': {
       const list = readId(req(o.value, 'list', path), `${path}.list`)
       if (!list.ok) return list
-      return okAs<ActionData>({ t: 'ADrop', list: list.value, key: { t: 'XLit', v: { t: 'VStr', s: '' } } })
+      return ok({ t: 'ADrop' as const, list: CellId(list.value), key: { t: 'XLit' as const, v: { t: 'VStr' as const, s: '' } } })
     }
     default:
       return fail('G1Shape', path, `unknown action type: "${String(t)}"`)
@@ -358,14 +363,14 @@ function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<N
       if (!cell.ok) return cell
       const placeholder = readString(req(o.value, 'placeholder', path), `${path}.placeholder`)
       if (!placeholder.ok) return placeholder
-      return okAs<NodeKind>({ t: 'NInput', cell: cell.value, placeholder: placeholder.value })
+      return ok({ t: 'NInput' as const, cell: CellId(cell.value), placeholder: placeholder.value })
     }
     case 'NEach': {
       const src = readId(req(o.value, 'src', path), `${path}.src`)
       if (!src.ok) return src
       const kids = readArray(req(o.value, 'kids', path), `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
       if (!kids.ok) return kids
-      return okAs<NodeKind>({ t: 'NEach', src: src.value, kids: kids.value })
+      return ok({ t: 'NEach' as const, src: CellId(src.value), kids: kids.value })
     }
     case 'NImg': {
       const src = readString(req(o.value, 'src', path), `${path}.src`)
@@ -413,7 +418,7 @@ function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<N
       if (!knotsV.ok) return knotsV
       const from = readExpr(req(o.value, 'from', path), `${path}.from`)
       if (!from.ok) return from
-      return okAs<NodeKind>({ t: 'NSurface', degreeU: degreeU.value, degreeV: degreeV.value, knotsU: knotsU.value, knotsV: knotsV.value, from: from.value })
+      return ok({ t: 'NSurface' as const, degreeU: degreeU.value, degreeV: degreeV.value, knotsU: KnotVector(knotsU.value), knotsV: KnotVector(knotsV.value), from: from.value })
     }
     default:
       return fail('G1Shape', path, `unknown node kind: "${String(t)}"`)
@@ -429,7 +434,7 @@ function readChildEntry(v: JsonValue, path: string, cellTy: Map<string, Ty>): Re
   if (!pos.ok) return pos
   const k = readNode(req(o.value, 'k', path), `${path}.k`, cellTy)
   if (!k.ok) return k
-  return ok({ id: id.value, pos: pos.value, k: k.value })
+  return ok({ id: NodeId(id.value), pos: pos.value, k: k.value })
 }
 
 // ---------------------------------------------------------------------------

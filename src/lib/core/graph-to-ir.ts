@@ -12,6 +12,7 @@ import type {
   SpaceRank,
   Dir,
 } from './ir.js'
+import { NodeId as NodeIdCtor, CellId as CellIdCtor } from './ids.js'
 
 /** Map graph node kinds to IR node kind constructors. */
 function nodeKindToIr(kind: string, label: string): NodeKind {
@@ -23,9 +24,9 @@ function nodeKindToIr(kind: string, label: string): NodeKind {
     case 'text':
       return { t: 'NText', content: label }
     case 'button':
-      return { t: 'NButton', label, act: { t: 'ASet', cell: 'clicked', to: { t: 'VBool', b: true } } }
+      return { t: 'NButton', label, act: { t: 'ASet', cell: CellIdCtor('clicked'), to: { t: 'VBool', b: true } } }
     case 'input':
-      return { t: 'NInput', cell: 'inputVal', placeholder: label }
+      return { t: 'NInput', cell: CellIdCtor('input-val'), placeholder: label }
     case 'grid':
       return { t: 'NGrid', cols: 'c3', gap: 'groupPad', kids: [] }
     case 'image':
@@ -46,7 +47,7 @@ function buildChildren(nodeId: string, graph: NodeGraph): ChildEntry[] {
     .map((id) => {
       const child = graph.nodes[id]
       return {
-        id,
+        id: NodeIdCtor(id),
         pos: '0',
         k: buildIrNode(id, graph),
       }
@@ -85,16 +86,16 @@ export function graphToIr(graph: NodeGraph): App | null {
 
   // Collect cells and edges from the graph
   for (const edge of Object.values(graph.edges)) {
-    edges.push({ src: { t: 'SCell', id: edge.from }, dst: edge.to })
+    edges.push({ src: { t: 'SCell' as const, id: CellIdCtor(edge.from) }, dst: edge.to })
   }
 
   // Generate cells for interactive nodes
   for (const node of Object.values(graph.nodes)) {
     if (node.kind === 'button') {
-      cells.push({ id: 'clicked', ty: { t: 'TBool' }, init: { t: 'VBool', b: false } })
+      cells.push({ id: CellIdCtor('clicked'), ty: { t: 'TBool' }, init: { t: 'VBool', b: false } })
     }
     if (node.kind === 'input') {
-      cells.push({ id: 'inputVal', ty: { t: 'TStr' }, init: { t: 'VStr', s: '' } })
+      cells.push({ id: CellIdCtor('input-val'), ty: { t: 'TStr' }, init: { t: 'VStr', s: '' } })
     }
   }
 

@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest'
 import { emitScene } from '$lib/three/emit.js'
 import { emptyScene, defaultCamera, defaultLight } from '$lib/three/scene.js'
 import type { App } from '$core/ir.js'
+import { NodeId as NodeIdCtor, KnotVector } from '$core/ids.js'
 
 describe('emitScene', () => {
   it('produces a valid SceneGraph with default camera and light', () => {
@@ -28,14 +29,14 @@ describe('emitScene', () => {
         t: 'NScreen',
         title: 'Test',
         kids: [{
-          id: 'surf1',
+          id: NodeIdCtor('surf1'),
           pos: 'a',
           k: {
             t: 'NSurface',
             degreeU: 2,
             degreeV: 2,
-            knotsU: [0, 0, 0, 1, 1, 1],
-            knotsV: [0, 0, 0, 1, 1, 1],
+            knotsU: KnotVector([0, 0, 0, 1, 1, 1]),
+            knotsV: KnotVector([0, 0, 0, 1, 1, 1]),
             from: { t: 'XLit', v: { t: 'VStr', s: '' } },
           },
         }],
@@ -56,7 +57,7 @@ describe('emitScene', () => {
         t: 'NScreen',
         title: 'Test',
         kids: [{
-          id: 'path1',
+          id: NodeIdCtor('path1'),
           pos: 'a',
           k: {
             t: 'NPath',
@@ -80,14 +81,14 @@ describe('emitScene', () => {
         t: 'NScreen',
         title: 'Test',
         kids: [{
-          id: 'surf1',
+          id: NodeIdCtor('surf1'),
           pos: 'a',
           k: {
             t: 'NSurface',
             degreeU: 2,
             degreeV: 2,
-            knotsU: [0, 0, 0, 1, 1, 1],
-            knotsV: [0, 0, 0, 1, 1, 1],
+            knotsU: KnotVector([0, 0, 0, 1, 1, 1]),
+            knotsV: KnotVector([0, 0, 0, 1, 1, 1]),
             from: { t: 'XLit', v: { t: 'VStr', s: '' } },
           },
         }],
@@ -121,19 +122,19 @@ describe('emitScene', () => {
         gap: 'between',
         kids: [
           {
-            id: 'surf1',
+            id: NodeIdCtor('surf1'),
             pos: 'a',
             k: {
               t: 'NSurface',
               degreeU: 2,
               degreeV: 2,
-              knotsU: [0, 0, 0, 1, 1, 1],
-              knotsV: [0, 0, 0, 1, 1, 1],
+              knotsU: KnotVector([0, 0, 0, 1, 1, 1]),
+              knotsV: KnotVector([0, 0, 0, 1, 1, 1]),
               from: { t: 'XLit', v: { t: 'VStr', s: '' } },
             },
           },
           {
-            id: 'path1',
+            id: NodeIdCtor('path1'),
             pos: 'b',
             k: {
               t: 'NPath',

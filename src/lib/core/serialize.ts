@@ -16,7 +16,6 @@ export function appToJson(app: App): unknown {
     root: nodeToJson(app.root),
   }
   if (app.clock !== undefined) m.clock = app.clock
-  if (app.fork !== undefined) m.fork = app.fork
   return m
 }
 

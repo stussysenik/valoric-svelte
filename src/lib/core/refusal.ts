@@ -29,3 +29,4 @@ export function ok<T>(value: T): Result<T> {
 export function fail<T>(gate: Gate, path: string, msg: string): Result<T> {
   return { ok: false, refusal: refusal(gate, path, msg) }
 }
+// test comment

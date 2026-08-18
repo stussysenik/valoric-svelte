@@ -1,7 +1,7 @@
 {
-  "wave": 2,
-  "change": null,
-  "task": null,
+  "wave": 3,
+  "change": "parse-serialize-hardening",
+  "task": "P1 — Remove Blind Casts",
   "gates": {
     "svelte-check": "passing",
     "vitest": "passing",
@@ -9,21 +9,25 @@
   },
   "blocked": false,
   "next": [
-    "STUDENT — implement change/interactive-canvas: nodes selectable, draggable, deletable on the editor canvas",
-    "STUDENT — implement change/live-preview-pane: IR → rendered HTML preview that updates on every graph edit",
-    "STUDENT — implement change/prompt-to-ir: prompt panel sends to AI seam, diffs into the live IR document",
-    "STUDENT — implement change/project-save-load: persist IR documents to localStorage, list/load from dashboard"
+    "STUDENT — implement change/parse-serialize-hardening: remove blind casts, exhaustive switches",
+    "STUDENT — implement change/immutable-fold-state-machines: readonly FoldState + status state machine",
+    "STUDENT — implement change/b2b-asset-graph-invariants: owner/plan/seat invariants + single org store"
   ],
-  "parked": [
-    "SCHOLAR — read SvelteFlow docs and report node/edge API surface",
-    "TEACHER — write change/webcontainers-preview: mount emitted Svelte in an isolated runtime"
+  "parked": [],
+  "archived": [
+    "STUDENT — implement change/branded-id-types: DONE — branded ID types with constructor validation",
+    "STUDENT — implement change/interactive-canvas: nodes selectable, draggable, deletable",
+    "STUDENT — implement change/live-preview-pane: IR → rendered HTML preview",
+    "STUDENT — implement change/prompt-to-ir: prompt panel sends to AI seam",
+    "STUDENT — implement change/project-save-load: persist IR documents to localStorage"
   ],
-  "archived": [],
   "carry": [
     "Kernel is solid: IR → parse → fold → emit → eval. Build on top, never bypass.",
     "status.sh reads from state.json. verify.sh delegates to per-subsystem gates.",
     "specs/ are fission-ai decision docs. openspec/changes/ are implementation specs for student sessions.",
-    "UnoCSS + Tachyons is the styling law. No <style> blocks in components."
+    "UnoCSS + Tachyons is the styling law. No <style> blocks in components.",
+    "Execution order is by blast radius: branded-id-types ✓ → parse-serialize → immutable-fold → b2b-invariants.",
+    "Branded types are live: NodeId, CellId, OrgId, ProjectId, GraphId, OutputId, MemberId, LibraryId, AuditId, FeedbackId, KnotVector."
   ],
-  "updated": "2026-08-18T03:30:00+02:00"
+  "updated": "2026-08-18T04:05:00+02:00"
 }

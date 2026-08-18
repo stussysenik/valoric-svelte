@@ -2,6 +2,7 @@
 // Demonstrates: grid layout, cards, CTAs.
 
 import type { App } from '$core/ir.js'
+import { CellId as CellIdCtor, NodeId as NodeIdCtor } from '$core/ids.js'
 
 export function pricingTemplate(): App {
   return {
@@ -13,20 +14,20 @@ export function pricingTemplate(): App {
       title: 'Pricing',
       kids: [
         {
-          id: 'heading',
+          id: NodeIdCtor('heading'),
           pos: 'a',
           k: {
             t: 'NStack',
             dir: 'dv',
             gap: 'within',
             kids: [
-              { id: 'title', pos: 'a', k: { t: 'NText', content: 'Simple, transparent pricing' } },
-              { id: 'subtitle', pos: 'b', k: { t: 'NText', content: 'Choose the plan that fits your needs.' } },
+              { id: NodeIdCtor('title'), pos: 'a', k: { t: 'NText', content: 'Simple, transparent pricing' } },
+              { id: NodeIdCtor('subtitle'), pos: 'b', k: { t: 'NText', content: 'Choose the plan that fits your needs.' } },
             ],
           },
         },
         {
-          id: 'tiers',
+          id: NodeIdCtor('tiers'),
           pos: 'b',
           k: {
             t: 'NGrid',
@@ -34,47 +35,47 @@ export function pricingTemplate(): App {
             gap: 'between',
             kids: [
               {
-                id: 'free',
+                id: NodeIdCtor('free'),
                 pos: 'a',
                 k: {
                   t: 'NStack',
                   dir: 'dv',
                   gap: 'groupPad',
                   kids: [
-                    { id: 'free-name', pos: 'a', k: { t: 'NText', content: 'Starter' } },
-                    { id: 'free-price', pos: 'b', k: { t: 'NText', content: '$0/mo' } },
-                    { id: 'free-desc', pos: 'c', k: { t: 'NText', content: 'For personal projects and learning.' } },
-                    { id: 'free-cta', pos: 'd', k: { t: 'NButton', label: 'Start Free', act: { t: 'AIncr', cell: 'root' } } },
+                    { id: NodeIdCtor('free-name'), pos: 'a', k: { t: 'NText', content: 'Starter' } },
+                    { id: NodeIdCtor('free-price'), pos: 'b', k: { t: 'NText', content: '$0/mo' } },
+                    { id: NodeIdCtor('free-desc'), pos: 'c', k: { t: 'NText', content: 'For personal projects and learning.' } },
+                    { id: NodeIdCtor('free-cta'), pos: 'd', k: { t: 'NButton', label: 'Start Free', act: { t: 'AIncr', cell: CellIdCtor('root') } } },
                   ],
                 },
               },
               {
-                id: 'pro',
+                id: NodeIdCtor('pro'),
                 pos: 'b',
                 k: {
                   t: 'NStack',
                   dir: 'dv',
                   gap: 'groupPad',
                   kids: [
-                    { id: 'pro-name', pos: 'a', k: { t: 'NText', content: 'Pro' } },
-                    { id: 'pro-price', pos: 'b', k: { t: 'NText', content: '$40/mo' } },
-                    { id: 'pro-desc', pos: 'c', k: { t: 'NText', content: 'For professionals and small teams.' } },
-                    { id: 'pro-cta', pos: 'd', k: { t: 'NButton', label: 'Go Pro', act: { t: 'AIncr', cell: 'root' } } },
+                    { id: NodeIdCtor('pro-name'), pos: 'a', k: { t: 'NText', content: 'Pro' } },
+                    { id: NodeIdCtor('pro-price'), pos: 'b', k: { t: 'NText', content: '$40/mo' } },
+                    { id: NodeIdCtor('pro-desc'), pos: 'c', k: { t: 'NText', content: 'For professionals and small teams.' } },
+                    { id: NodeIdCtor('pro-cta'), pos: 'd', k: { t: 'NButton', label: 'Go Pro', act: { t: 'AIncr', cell: CellIdCtor('root') } } },
                   ],
                 },
               },
               {
-                id: 'team',
+                id: NodeIdCtor('team'),
                 pos: 'c',
                 k: {
                   t: 'NStack',
                   dir: 'dv',
                   gap: 'groupPad',
                   kids: [
-                    { id: 'team-name', pos: 'a', k: { t: 'NText', content: 'Team' } },
-                    { id: 'team-price', pos: 'b', k: { t: 'NText', content: '$99/mo' } },
-                    { id: 'team-desc', pos: 'c', k: { t: 'NText', content: 'For growing teams and companies.' } },
-                    { id: 'team-cta', pos: 'd', k: { t: 'NButton', label: 'Contact Sales', act: { t: 'AIncr', cell: 'root' } } },
+                    { id: NodeIdCtor('team-name'), pos: 'a', k: { t: 'NText', content: 'Team' } },
+                    { id: NodeIdCtor('team-price'), pos: 'b', k: { t: 'NText', content: '$99/mo' } },
+                    { id: NodeIdCtor('team-desc'), pos: 'c', k: { t: 'NText', content: 'For growing teams and companies.' } },
+                    { id: NodeIdCtor('team-cta'), pos: 'd', k: { t: 'NButton', label: 'Contact Sales', act: { t: 'AIncr', cell: CellIdCtor('root') } } },
                   ],
                 },
               },

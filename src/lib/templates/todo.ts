@@ -2,18 +2,19 @@
 // Faithful port of samples/todo-app.ir from valoric/.
 
 import type { App } from '$core/ir.js'
+import { CellId as CellIdCtor, NodeId as NodeIdCtor } from '$core/ids.js'
 
 export function todoTemplate(): App {
   return {
     v: 1,
     cells: [
       {
-        id: 'todos',
+        id: CellIdCtor('todos'),
         ty: { t: 'TList', of: { t: 'TRec', fields: [{ name: 'text', ty: { t: 'TStr' } }, { name: 'done', ty: { t: 'TBool' } }] } },
         init: { t: 'VList', of: { t: 'TRec', fields: [{ name: 'text', ty: { t: 'TStr' } }, { name: 'done', ty: { t: 'TBool' } }] }, items: [] },
       },
       {
-        id: 'input',
+        id: CellIdCtor('input'),
         ty: { t: 'TStr' },
         init: { t: 'VStr', s: '' },
       },
@@ -24,7 +25,7 @@ export function todoTemplate(): App {
       title: 'Todo',
       kids: [
         {
-          id: 'input-row',
+          id: NodeIdCtor('input-row'),
           pos: 'a',
           k: {
             t: 'NStack',
@@ -32,24 +33,24 @@ export function todoTemplate(): App {
             gap: 'within',
             kids: [
               {
-                id: 'input-field',
+                id: NodeIdCtor('input-field'),
                 pos: 'a',
-                k: { t: 'NInput', cell: 'input', placeholder: 'Add a todo...' },
+                k: { t: 'NInput', cell: CellIdCtor('input'), placeholder: 'Add a todo...' },
               },
               {
-                id: 'add-btn',
+                id: NodeIdCtor('add-btn'),
                 pos: 'b',
-                k: { t: 'NButton', label: 'Add', act: { t: 'AAppend', list: 'todos', seq: 'input', fields: [{ name: 'text', from: { t: 'XCell', c: 'input' } }, { name: 'done', from: { t: 'XLit', v: { t: 'VBool', b: false } } }] } },
+                k: { t: 'NButton', label: 'Add', act: { t: 'AAppend', list: CellIdCtor('todos'), seq: CellIdCtor('input'), fields: [{ name: 'text', from: { t: 'XCell', c: CellIdCtor('input') } }, { name: 'done', from: { t: 'XLit' as const, v: { t: 'VBool' as const, b: false } } }] } },
               },
             ],
           },
         },
         {
-          id: 'list',
+          id: NodeIdCtor('list'),
           pos: 'b',
-          k: { t: 'NEach', src: 'todos', kids: [
+          k: { t: 'NEach', src: CellIdCtor('todos'), kids: [
             {
-              id: 'item',
+              id: NodeIdCtor('item'),
               pos: 'a',
               k: {
                 t: 'NStack',
@@ -57,12 +58,12 @@ export function todoTemplate(): App {
                 gap: 'within',
                 kids: [
                   {
-                    id: 'check',
+                    id: NodeIdCtor('check'),
                     pos: 'a',
                     k: { t: 'NText', content: '☐' },
                   },
                   {
-                    id: 'label',
+                    id: NodeIdCtor('label'),
                     pos: 'b',
                     k: { t: 'NText', content: '$input' },
                   },
@@ -72,7 +73,7 @@ export function todoTemplate(): App {
           ]},
         },
         {
-          id: 'footer',
+          id: NodeIdCtor('footer'),
           pos: 'c',
           k: {
             t: 'NStack',
@@ -80,14 +81,14 @@ export function todoTemplate(): App {
             gap: 'between',
             kids: [
               {
-                id: 'count',
+                id: NodeIdCtor('count'),
                 pos: 'a',
                 k: { t: 'NText', content: '0 items' },
               },
               {
-                id: 'clear',
+                id: NodeIdCtor('clear'),
                 pos: 'b',
-                k: { t: 'NButton', label: 'Clear', act: { t: 'ASet', cell: 'todos', to: { t: 'VList', of: { t: 'TRec', fields: [] }, items: [] } } },
+                k: { t: 'NButton', label: 'Clear', act: { t: 'ASet', cell: CellIdCtor('todos'), to: { t: 'VList', of: { t: 'TRec', fields: [] }, items: [] } } },
               },
             ],
           },

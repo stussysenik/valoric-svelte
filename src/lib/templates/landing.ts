@@ -2,6 +2,7 @@
 // Demonstrates: hero, features, pricing sections.
 
 import type { App } from '$core/ir.js'
+import { CellId as CellIdCtor, NodeId as NodeIdCtor } from '$core/ids.js'
 
 export function landingTemplate(): App {
   return {
@@ -13,7 +14,7 @@ export function landingTemplate(): App {
       title: 'Landing',
       kids: [
         {
-          id: 'hero',
+          id: NodeIdCtor('hero'),
           pos: 'a',
           k: {
             t: 'NStack',
@@ -21,25 +22,25 @@ export function landingTemplate(): App {
             gap: 'between',
             kids: [
               {
-                id: 'hero-title',
+                id: NodeIdCtor('hero-title'),
                 pos: 'a',
                 k: { t: 'NText', content: 'Build beautiful apps, instantly' },
               },
               {
-                id: 'hero-subtitle',
+                id: NodeIdCtor('hero-subtitle'),
                 pos: 'b',
                 k: { t: 'NText', content: 'Describe what you want. AI designs it. You ship it.' },
               },
               {
-                id: 'cta-btn',
+                id: NodeIdCtor('cta-btn'),
                 pos: 'c',
-                k: { t: 'NButton', label: 'Get Started', act: { t: 'AIncr', cell: 'root' } },
+                k: { t: 'NButton', label: 'Get Started', act: { t: 'AIncr', cell: CellIdCtor('root') } },
               },
             ],
           },
         },
         {
-          id: 'features',
+          id: NodeIdCtor('features'),
           pos: 'b',
           k: {
             t: 'NGrid',
@@ -47,41 +48,41 @@ export function landingTemplate(): App {
             gap: 'between',
             kids: [
               {
-                id: 'feat-1',
+                id: NodeIdCtor('feat-1'),
                 pos: 'a',
                 k: {
                   t: 'NStack',
                   dir: 'dv',
                   gap: 'within',
                   kids: [
-                    { id: 'feat-1-title', pos: 'a', k: { t: 'NText', content: 'Visual Editor' } },
-                    { id: 'feat-1-desc', pos: 'b', k: { t: 'NText', content: 'Drag, resize, and style with pixel precision.' } },
+                    { id: NodeIdCtor('feat-1-title'), pos: 'a', k: { t: 'NText', content: 'Visual Editor' } },
+                    { id: NodeIdCtor('feat-1-desc'), pos: 'b', k: { t: 'NText', content: 'Drag, resize, and style with pixel precision.' } },
                   ],
                 },
               },
               {
-                id: 'feat-2',
+                id: NodeIdCtor('feat-2'),
                 pos: 'b',
                 k: {
                   t: 'NStack',
                   dir: 'dv',
                   gap: 'within',
                   kids: [
-                    { id: 'feat-2-title', pos: 'a', k: { t: 'NText', content: 'AI Generation' } },
-                    { id: 'feat-2-desc', pos: 'b', k: { t: 'NText', content: 'Describe your idea. Watch it come to life.' } },
+                    { id: NodeIdCtor('feat-2-title'), pos: 'a', k: { t: 'NText', content: 'AI Generation' } },
+                    { id: NodeIdCtor('feat-2-desc'), pos: 'b', k: { t: 'NText', content: 'Describe your idea. Watch it come to life.' } },
                   ],
                 },
               },
               {
-                id: 'feat-3',
+                id: NodeIdCtor('feat-3'),
                 pos: 'c',
                 k: {
                   t: 'NStack',
                   dir: 'dv',
                   gap: 'within',
                   kids: [
-                    { id: 'feat-3-title', pos: 'a', k: { t: 'NText', content: 'Multi-Platform' } },
-                    { id: 'feat-3-desc', pos: 'b', k: { t: 'NText', content: 'One document, every screen. Web, mobile, desktop.' } },
+                    { id: NodeIdCtor('feat-3-title'), pos: 'a', k: { t: 'NText', content: 'Multi-Platform' } },
+                    { id: NodeIdCtor('feat-3-desc'), pos: 'b', k: { t: 'NText', content: 'One document, every screen. Web, mobile, desktop.' } },
                   ],
                 },
               },

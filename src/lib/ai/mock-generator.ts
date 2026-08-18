@@ -16,6 +16,7 @@
 
 import { serializeApp } from '../core/serialize.js'
 import type { App, NodeKind } from '../core/ir.js'
+import { CellId, NodeId } from '../core/ids.js'
 import type { Generated, Generator, Prompt } from './types.js'
 import { extractEntities } from './extract.js'
 import { counterTemplate } from '../templates/counter.js'
@@ -55,7 +56,7 @@ function textNode(content: string): NodeKind {
 }
 
 function buttonNode(label: string): NodeKind {
-  return { t: 'NButton', label, act: { t: 'AIncr', cell: 'root' } }
+  return { t: 'NButton', label, act: { t: 'AIncr', cell: CellId('root') } }
 }
 
 function buildDynamicLanding(text: string): App {
@@ -69,7 +70,7 @@ function buildDynamicLanding(text: string): App {
   if (e.hasCta) heroKids.push(buttonNode('Get Started Free'))
 
   const kids: NodeKind[] = [
-    { t: 'NStack', dir: 'dv', gap: 'between', kids: heroKids.map((k, i) => ({ id: `hero-${i}`, pos: String.fromCharCode(97 + i), k })) },
+    { t: 'NStack', dir: 'dv', gap: 'between', kids: heroKids.map((k, i) => ({ id: NodeId(`hero-${i}`), pos: String.fromCharCode(97 + i), k })) },
   ]
 
   // Features section
@@ -78,13 +79,13 @@ function buildDynamicLanding(text: string): App {
     const featureKids = e.features.map((f) => ({
       t: 'NStack' as const, dir: 'dv' as const, gap: 'within' as const,
       kids: [
-        { id: 'title', pos: 'a', k: textNode(f) },
-        { id: 'desc', pos: 'b', k: textNode('Built-in, ready to use, easy to customize.') },
+        { id: NodeId('title'), pos: 'a', k: textNode(f) },
+        { id: NodeId('desc'), pos: 'b', k: textNode('Built-in, ready to use, easy to customize.') },
       ],
     }))
     kids.push({
       t: 'NGrid', cols, gap: 'between',
-      kids: featureKids.map((k, i) => ({ id: `feat-${i}`, pos: String.fromCharCode(97 + i), k })),
+      kids: featureKids.map((k, i) => ({ id: NodeId(`feat-${i}`), pos: String.fromCharCode(97 + i), k })),
     })
   }
 
@@ -92,24 +93,24 @@ function buildDynamicLanding(text: string): App {
   if (e.hasPricing) {
     const priceCols: NodeKind[] = [
       { t: 'NStack', dir: 'dv', gap: 'within', kids: [
-        { id: 'title', pos: 'a', k: textNode('Starter') },
-        { id: 'price', pos: 'b', k: textNode('$0/mo') },
-        { id: 'cta', pos: 'c', k: buttonNode('Start Free') },
+        { id: NodeId('title'), pos: 'a', k: textNode('Starter') },
+        { id: NodeId('price'), pos: 'b', k: textNode('$0/mo') },
+        { id: NodeId('cta'), pos: 'c', k: buttonNode('Start Free') },
       ]},
       { t: 'NStack', dir: 'dv', gap: 'within', kids: [
-        { id: 'title', pos: 'a', k: textNode('Pro') },
-        { id: 'price', pos: 'b', k: textNode('$29/mo') },
-        { id: 'cta', pos: 'c', k: buttonNode('Start Pro') },
+        { id: NodeId('title'), pos: 'a', k: textNode('Pro') },
+        { id: NodeId('price'), pos: 'b', k: textNode('$29/mo') },
+        { id: NodeId('cta'), pos: 'c', k: buttonNode('Start Pro') },
       ]},
       { t: 'NStack', dir: 'dv', gap: 'within', kids: [
-        { id: 'title', pos: 'a', k: textNode('Business') },
-        { id: 'price', pos: 'b', k: textNode('$79/mo') },
-        { id: 'cta', pos: 'c', k: buttonNode('Contact Sales') },
+        { id: NodeId('title'), pos: 'a', k: textNode('Business') },
+        { id: NodeId('price'), pos: 'b', k: textNode('$79/mo') },
+        { id: NodeId('cta'), pos: 'c', k: buttonNode('Contact Sales') },
       ]},
     ]
     kids.push({
       t: 'NGrid', cols: 'c3', gap: 'between',
-      kids: priceCols.map((k, i) => ({ id: `price-${i}`, pos: String.fromCharCode(97 + i), k })),
+      kids: priceCols.map((k, i) => ({ id: NodeId(`price-${i}`), pos: String.fromCharCode(97 + i), k })),
     })
   }
 
@@ -117,7 +118,7 @@ function buildDynamicLanding(text: string): App {
     v: 1,
     cells: [],
     edges: [],
-    root: { t: 'NScreen', title: e.productName, kids: kids.map((k, i) => ({ id: `section-${i}`, pos: String.fromCharCode(97 + i), k })) },
+    root: { t: 'NScreen', title: e.productName, kids: kids.map((k, i) => ({ id: NodeId(`section-${i}`), pos: String.fromCharCode(97 + i), k })) },
   }
 }
 

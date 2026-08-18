@@ -11,6 +11,7 @@
 import * as Y from 'yjs'
 import { IndexeddbPersistence } from 'y-indexeddb'
 import type { App, NodeKind, ChildEntry, Cell, Cols, EdgeData, SpaceRank, Ty, Val } from '$core/ir.js'
+import { CellId as CellIdCtor, NodeId as NodeIdCtor } from '$core/ids.js'
 
 /**
  * CRDT document store for the Valoric IR.
@@ -249,13 +250,13 @@ export class YjsDocument {
       case 'NInput':
         return {
           t: 'NInput',
-          cell: ymap.get('cell') as string,
+          cell: CellIdCtor(ymap.get('cell') as string),
           placeholder: ymap.get('placeholder') as string,
         }
       case 'NEach':
         return {
           t: 'NEach',
-          src: ymap.get('src') as string,
+          src: CellIdCtor(ymap.get('src') as string),
           kids: this.childEntriesFromYArray(ymap.get('kids') as Y.Array<Y.Map<unknown>>),
         }
       case 'NImg':
@@ -298,7 +299,7 @@ export class YjsDocument {
     for (let i = 0; i < arr.length; i++) {
       const ymap = arr.get(i)
       kids.push({
-        id: ymap.get('id') as string,
+        id: NodeIdCtor(ymap.get('id') as string),
         pos: ymap.get('pos') as string,
         k: this.nodeKindFromYMap(ymap.get('k') as Y.Map<unknown>),
       })

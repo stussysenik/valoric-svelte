@@ -2,13 +2,14 @@
 // Faithful port of samples/counter-app.ir from valoric/.
 
 import type { App } from '$core/ir.js'
+import { CellId as CellIdCtor, NodeId as NodeIdCtor } from '$core/ids.js'
 
 export function counterTemplate(): App {
   return {
     v: 1,
     cells: [
       {
-        id: 'count',
+        id: CellIdCtor('count'),
         ty: { t: 'TInt' },
         init: { t: 'VInt', i: 0 },
       },
@@ -20,19 +21,19 @@ export function counterTemplate(): App {
       gap: 'between',
       kids: [
         {
-          id: 'counter-text',
+          id: NodeIdCtor('counter-text'),
           pos: 'a',
           k: { t: 'NText', content: '$count' },
         },
         {
-          id: 'increment-btn',
+          id: NodeIdCtor('increment-btn'),
           pos: 'b',
-          k: { t: 'NButton', label: '+', act: { t: 'AIncr', cell: 'count' } },
+          k: { t: 'NButton', label: '+', act: { t: 'AIncr', cell: CellIdCtor('count') } },
         },
         {
-          id: 'decrement-btn',
+          id: NodeIdCtor('decrement-btn'),
           pos: 'c',
-          k: { t: 'NButton', label: '-', act: { t: 'AIncr', cell: 'count' } },
+          k: { t: 'NButton', label: '-', act: { t: 'AIncr', cell: CellIdCtor('count') } },
         },
       ],
     },
