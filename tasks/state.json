@@ -1,0 +1,29 @@
+{
+  "wave": 2,
+  "change": null,
+  "task": null,
+  "gates": {
+    "svelte-check": "passing",
+    "vitest": "passing",
+    "build": "passing"
+  },
+  "blocked": false,
+  "next": [
+    "STUDENT — implement change/interactive-canvas: nodes selectable, draggable, deletable on the editor canvas",
+    "STUDENT — implement change/live-preview-pane: IR → rendered HTML preview that updates on every graph edit",
+    "STUDENT — implement change/prompt-to-ir: prompt panel sends to AI seam, diffs into the live IR document",
+    "STUDENT — implement change/project-save-load: persist IR documents to localStorage, list/load from dashboard"
+  ],
+  "parked": [
+    "SCHOLAR — read SvelteFlow docs and report node/edge API surface",
+    "TEACHER — write change/webcontainers-preview: mount emitted Svelte in an isolated runtime"
+  ],
+  "archived": [],
+  "carry": [
+    "Kernel is solid: IR → parse → fold → emit → eval. Build on top, never bypass.",
+    "status.sh reads from state.json. verify.sh delegates to per-subsystem gates.",
+    "specs/ are fission-ai decision docs. openspec/changes/ are implementation specs for student sessions.",
+    "UnoCSS + Tachyons is the styling law. No <style> blocks in components."
+  ],
+  "updated": "2026-08-18T03:30:00+02:00"
+}

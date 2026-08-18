@@ -1,0 +1,37 @@
+schema: spec-driven
+
+context: |
+  Valoric Svelte — the Svelte-first visual code engine. Local-first,
+  real-time, multiplayer B2B design/codegen tool. The IR microkernel is the
+  moat: parse → ir → fold → emit. UI is a pure projection of the IR.
+
+  SOURCE OF TRUTH: Read CLAUDE.md before authoring any artifact.
+  specs/ are fission-ai decision docs (product/architecture reference).
+  openspec/changes/ are implementation specs for student sessions.
+
+  Tech stack:
+  - Language: TypeScript (strict, no any)
+  - UI: Svelte 5 (runes) + Vite
+  - Styling: UnoCSS + Tachyons preset (no <style> blocks)
+  - State: Svelte 5 runes + custom stores
+  - Tests: Vitest
+
+  Product doctrine:
+  The IR is the source of truth. All mutation is append-only event log.
+  State = fold(events). UI = emit(state). Offline is the default path.
+  Svelte generation is the moat — nobody else outputs clean Svelte 5.
+
+  Managed by: @fission-ai/openspec
+
+rules:
+  proposal:
+    - Keep proposals under 500 words
+    - Always include a "Non-goals" section
+    - Include Footprint estimate (file/LOC current → target)
+    - Cite READINGS for non-obvious claims
+  tasks:
+    - Break tasks into chunks of max 2 hours
+    - Each task must be independently verifiable
+    - Phases must declare dependencies explicitly
+  design:
+    - Present at least two implementation paths when trade-offs exist
