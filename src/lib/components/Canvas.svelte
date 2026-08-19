@@ -6,10 +6,11 @@
   import { serializeApp } from '$core/serialize.js'
   import { emitHtml } from '$core/emit-html.js'
   import { emitSvelteSource } from '$core/emit-svelte.js'
-  import { addNode, removeNode } from '$core/edit.js'
+  import { addNode, removeNode, findNode } from '$core/edit.js'
   import type { NodeKind, ChildEntry } from '$core/ir.js'
   import NodeGraphCanvas from './NodeGraphCanvas.svelte'
   import type { EditorViewMode } from '$stores/view-system.js'
+  import { record } from '$lib/stores/log.js'
 
   let { mode = 'visual' } = $props<{ mode: EditorViewMode }>()
 
@@ -61,8 +62,11 @@
   // --- Delete selected ---
   function handleDelete() {
     if ($selection) {
-      document.update((app) => removeNode(app, $selection!))
+      const id = $selection
+      const node = findNode($document.root, id)
+      document.update((app) => removeNode(app, id))
       selection.set(null)
+      record('remove', id, `Removed a ${node ? friendlyKind(node.t) : 'node'}`)
     }
   }
 
@@ -146,6 +150,51 @@
     }
   }
 
+  // --- Drag-and-drop: palette → canvas ---
+  let dragKind = $state<string | null>(null)
+  let dropPreview = $state<{ x: number; y: number } | null>(null)
+
+  function onPaletteDragStart(kind: string) {
+    dragKind = kind
+  }
+
+  function onCanvasDragOver(e: DragEvent) {
+    e.preventDefault()
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    dropPreview = screenToCanvas(e.clientX - rect.left, e.clientY - rect.top, $camera)
+  }
+
+  function onCanvasDrop(e: DragEvent) {
+    e.preventDefault()
+    if (!dragKind) return
+    const kind = dragKind
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    const p = screenToCanvas(e.clientX - rect.left, e.clientY - rect.top, $camera)
+    dragKind = null
+    dropPreview = null
+    document.update((app) => addNode(app, kind, p.x, p.y))
+    const kids = $document.root.t === 'NScreen' ? $document.root.kids : []
+    const last = kids[kids.length - 1]
+    if (last) {
+      positions[last.id] = { x: p.x, y: p.y }
+      selection.set(last.id)
+      record('add', last.id, `Added a ${friendlyKind(kind)}`, { after: friendlyKind(kind) })
+    }
+  }
+
+  function onCanvasDragLeave() {
+    dropPreview = null
+    dragKind = null
+  }
+
+  function friendlyKind(kind: string): string {
+    const map: Record<string, string> = {
+      NStack: 'Stack', NText: 'Text block', NButton: 'Button',
+      NInput: 'Input', NImg: 'Image', NGrid: 'Grid',
+    }
+    return map[kind] ?? kind.replace('N', '')
+  }
+
   let irJson = $derived(serializeApp($document))
   let htmlResult = $derived(emitHtml($document.root, null))
   let svelteCode = $derived(emitSvelteSource($document.root, $theme))
@@ -181,6 +230,9 @@
       onmousemove={(e) => { onPanMove(e); }}
       onmouseup={endPan}
       onmouseleave={endPan}
+      ondragover={onCanvasDragOver}
+      ondrop={onCanvasDrop}
+      ondragleave={onCanvasDragLeave}
       style="cursor: {dragging ? 'grabbing' : panning ? 'grabbing' : 'grab'}"
     >
       <!-- Camera-transformed layer -->
@@ -196,19 +248,30 @@
         {/if}
       </div>
 
-      <!-- Floating toolbar for adding nodes -->
+      <!-- Draggable palette → drag a brick onto the canvas -->
       <div class="absolute top-3 left-1/2 translate-x--50 flex gap1 bg-white br2 shadow-2 pa1 z-10 ba b--paper-30">
         {#each nodePalette as item}
-          <button
-            class="pa2 br1 bn bg-transparent pointer f7 hover-bg-paper-20 transition-all flex items-center gap1"
-            onclick={() => handleAddNode(item.kind)}
-            title="Add {item.label}"
+          <div
+            draggable="true"
+            ondragstart={() => onPaletteDragStart(item.kind)}
+            class="pa2 br1 bg-transparent f7 flex items-center gap1 select-none hover-bg-paper-20 transition-all"
+            class:cursor-grab={dragKind !== item.kind}
+            class:bg-blue-10={dragKind === item.kind}
+            title="Drag {item.label} onto the canvas"
           >
             <span class="f6 fw6 ink-50">{item.icon}</span>
             <span class="ink-80">{item.label}</span>
-          </button>
+          </div>
         {/each}
       </div>
+
+      <!-- Drop preview ghost -->
+      {#if dropPreview}
+        <div
+          class="absolute br2 ba b--blue-60 bg-blue-10 o-40 pointer-events-none z-20"
+          style="left:{dropPreview.x}px;top:{dropPreview.y}px;width:180px;height:60px;"
+        ></div>
+      {/if}
 
       <!-- Zoom controls -->
       <div class="absolute bottom-3 right-3 flex flex-column gap1 z-10">
