@@ -11,6 +11,7 @@
   import { assetGraph } from '$lib/stores/asset-graph.js'
   import { pushToast } from '$lib/stores/ui-store.js'
   import { exportHtml, exportDocument } from '$core/io.js'
+  import ActivityPanel from '$lib/components/ActivityPanel.svelte'
 
   let activeMode = $derived($editorMode)
   let saved = $state(false)
@@ -121,6 +122,9 @@
       </div>
       <div class="bt b--paper-30">
         <PromptPanel />
+      </div>
+      <div class="bt b--paper-30 flex-shrink-0" style="max-height:200px;overflow:auto;">
+        <ActivityPanel />
       </div>
     </div>
   </div>

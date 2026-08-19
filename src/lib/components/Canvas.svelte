@@ -226,6 +226,8 @@
   {#if mode === 'visual'}
     <!-- Interactive editor canvas -->
     <div class="flex-1 relative overflow-hidden select-none on-wheel={handleWheel}"
+      role="application"
+      aria-label="Design canvas — drag bricks here"
       onmousedown={(e) => { startPan(e); handleCanvasClick(e); }}
       onmousemove={(e) => { onPanMove(e); }}
       onmouseup={endPan}
@@ -252,12 +254,16 @@
       <div class="absolute top-3 left-1/2 translate-x--50 flex gap1 bg-white br2 shadow-2 pa1 z-10 ba b--paper-30">
         {#each nodePalette as item}
           <div
+            role="button"
+            tabindex="0"
             draggable="true"
             ondragstart={() => onPaletteDragStart(item.kind)}
+            onclick={() => handleAddNode(item.kind)}
+            onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleAddNode(item.kind) } }}
             class="pa2 br1 bg-transparent f7 flex items-center gap1 select-none hover-bg-paper-20 transition-all"
             class:cursor-grab={dragKind !== item.kind}
             class:bg-blue-10={dragKind === item.kind}
-            title="Drag {item.label} onto the canvas"
+            title="Drag {item.label} onto the canvas, or click to add"
           >
             <span class="f6 fw6 ink-50">{item.icon}</span>
             <span class="ink-80">{item.label}</span>
@@ -359,13 +365,17 @@
     style="left:{pos.x}px;top:{pos.y}px;min-width:180px;"
   >
     <div
-      class="bg-white br2 shadow-1 ba pa2"
+      role="button"
+      tabindex="0"
+      aria-pressed={$selection === id}
+      class="bg-white br2 shadow-1 ba pa2 outline-0"
       class:b--blue-60={$selection === id}
       class:b--paper-30={$selection !== id}
       class:shadow-2={$selection === id}
       style="{$selection === id ? 'box-shadow: 0 0 0 2px rgba(13,130,245,0.2)' : ''}"
       onmousedown={(e) => startDrag(e, id)}
       onclick={(e) => { e.stopPropagation(); select(id); }}
+      onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id) } }}
     >
       <!-- Node header (drag handle) -->
       <div class="flex items-center justify-between mb1">

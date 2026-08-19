@@ -4,6 +4,7 @@
 // generate, approve, and host the running page.
 
 import { writable, derived } from 'svelte/store'
+import { record } from './log.js'
 
 export type DocumentStatus = 'draft' | 'review' | 'approved' | 'shipped'
 
@@ -43,10 +44,10 @@ function createStatusStore() {
 
   return {
     subscribe,
-    submit: () => set('review'),
-    approve: () => set('approved'),
-    ship: () => set('shipped'),
-    reject: () => set('draft'),
+    submit: () => { set('review'); record('status', 'status', 'Submitted for review', { before: 'Draft', after: 'In review' }) },
+    approve: () => { set('approved'); record('status', 'status', 'Approved', { before: 'In review', after: 'Approved' }) },
+    ship: () => { set('shipped'); record('status', 'status', 'Shipped', { before: 'Approved', after: 'Shipped' }) },
+    reject: () => { set('draft'); record('status', 'status', 'Sent back to draft', { before: 'In review', after: 'Draft' }) },
     reset: () => set('draft'),
   }
 }
