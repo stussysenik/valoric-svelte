@@ -1,6 +1,6 @@
 <script lang="ts">
   import { router, currentRoute, sidebarRoutes, type Route } from '$lib/router.js'
-  import { orgStore } from '$lib/stores/org-store.js'
+  import { currentOrgGuaranteed as orgStore } from '$lib/stores/asset-graph.js'
   import { homeScreen } from '$lib/stores/view-system.js'
   import { toasts, dismissToast } from '$lib/stores/ui-store.js'
 
@@ -23,7 +23,7 @@
 </script>
 
 <!-- Mobile header -->
-<header class="fixed top-0 left-0 right-0 bg-ink-100 pa3 ph4-l flex items-center justify-between z-30 shadow-2">
+<header class="fixed top-0 left-0 right-0 bg-ink-100 pa3 l:ph4 flex items-center justify-between z-30 shadow-2">
   <div class="flex items-center">
     <span class="white f4 fw6">V</span>
     <span class="white f6 ml2">{$orgStore.name}</span>
@@ -40,7 +40,7 @@
 <!-- Mobile overlay -->
 {#if sidebarOpen}
   <button
-    class="fixed top-0 left-0 right-0 bottom-0 bg-black-50 z-20 dn-l bn"
+    class="fixed top-0 left-0 right-0 bottom-0 bg-black-50 z-20 l:dn bn"
     onclick={() => sidebarOpen = false}
     aria-label="Close menu"
   ></button>
@@ -52,7 +52,6 @@
     class="bg-ink-100 w5 fixed top-0 left-0 bottom-0 flex flex-column z-30 transition-transform"
     class:dn={!sidebarOpen}
     class:db={sidebarOpen}
-    class:fixed-l={true}
   >
     <!-- Brand -->
     <div class="pa3 bb b--white-10 flex items-center justify-between">
@@ -102,7 +101,7 @@
   </aside>
 
   <!-- Main content -->
-  <main class="flex-1 mt4 mt0-l ml0 ml5-l bg-paper-20 overflow-auto flex flex-column">
+  <main class="flex-1 mt4 l:mt0 ml0 l:ml8 bg-paper-20 overflow-auto flex flex-column">
     {@render children?.()}
   </main>
 </div>

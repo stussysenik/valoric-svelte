@@ -7,7 +7,6 @@
   import { document } from '$lib/stores/document.js'
   import { editorMode, setEditorMode, type EditorViewMode } from '$lib/stores/view-system.js'
   import { status, STATUS_FLOW, nextActionLabel, canAdvance, canGoBack } from '$lib/stores/status.js'
-  import { orgStore } from '$lib/stores/org-store.js'
   import { assetGraph } from '$lib/stores/asset-graph.js'
   import { pushToast } from '$lib/stores/ui-store.js'
   import { exportHtml, exportDocument } from '$core/io.js'
@@ -66,7 +65,7 @@
   />
 
   <!-- Approval workflow bar -->
-  <div class="bg-white bb b--paper-30 pa2 ph3-l flex items-center justify-between flex-wrap gap2">
+  <div class="bg-white bb b--paper-30 pa2 l:ph3 flex items-center justify-between flex-wrap gap2">
     <div class="flex items-center gap2 flex-wrap">
       {#each Object.entries(STATUS_FLOW) as [key, info], i}
         <div class="flex items-center gap1">
@@ -103,7 +102,7 @@
         Export
       </button>
       {#if showExport}
-        <div class="absolute right-3-l right-0 top-100 bg-white br2 ba b--paper-30 shadow-3 z-50 pa2 flex flex-column" style="min-width:160px">
+        <div class="absolute l:right-3 right-0 top-100 bg-white br2 ba b--paper-30 shadow-3 z-50 pa2 flex flex-column" style="min-width:160px">
           <button class="tl pa2 f7 bg-transparent bn pointer hover-bg-paper-20 br1 transition-all" onclick={handleExportHtml}>Export HTML</button>
           <button class="tl pa2 f7 bg-transparent bn pointer hover-bg-paper-20 br1 transition-all" onclick={handleExportJson}>Export IR JSON</button>
         </div>
@@ -116,7 +115,7 @@
       <Canvas mode={activeMode} />
     </div>
     <!-- Side panel: toggleable on all sizes, wider on desktop -->
-    <div class="dn db-l w5 w-33-l bg-white flex flex-column bl b--paper-30">
+    <div class="dn l:db w5 l:w-33 bg-white flex flex-column bl b--paper-30">
       <div class="flex-1 overflow-auto">
         <PropertyPanel />
       </div>

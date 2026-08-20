@@ -2,8 +2,13 @@ import { describe, it, expect } from 'vitest'
 import { PLANS, canUpgradeTo } from '../src/lib/stores/billing.js'
 
 describe('billing', () => {
-  it('has three plans', () => {
-    expect(Object.keys(PLANS).length).toBe(3)
+  it('has four plans', () => {
+    expect(Object.keys(PLANS).length).toBe(4)
+  })
+
+  it('managed plan is custom-priced', () => {
+    expect(PLANS.managed.price).toBe(-1)
+    expect(PLANS.managed.name).toBe('Managed')
   })
 
   it('free plan has price 0', () => {

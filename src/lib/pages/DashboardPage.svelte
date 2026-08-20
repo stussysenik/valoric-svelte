@@ -1,7 +1,13 @@
 <script lang="ts">
   import { router } from '$lib/router.js'
-  import { orgStore, orgMembers, type Role } from '$lib/stores/org-store.js'
-  import { assetGraph, projectsForOrg, type Project } from '$lib/stores/asset-graph.js'
+  import {
+    assetGraph,
+    currentOrgGuaranteed as orgStore,
+    orgMembers,
+    projectsForOrg,
+    type Project,
+    type SeatRole,
+  } from '$lib/stores/asset-graph.js'
   import { pushToast } from '$lib/stores/ui-store.js'
   import { derived } from 'svelte/store'
 
@@ -39,11 +45,11 @@
   }
 </script>
 
-<div class="pa4 pa5-l mw8 center">
+<div class="pa4 l:pa5 mw8 center">
   <!-- Header -->
   <div class="flex items-center justify-between mb4 flex-wrap gap3">
     <div>
-      <h1 class="f2 f1-l fw7 mb0">{$orgStore.name}</h1>
+      <h1 class="f2 l:f1 fw7 mb0">{$orgStore.name}</h1>
       <p class="ink-50 f6">{memberCount} seats · {plan} plan · {$projects.length} projects</p>
     </div>
     <div class="flex gap2">
@@ -58,27 +64,27 @@
 
   <!-- Metrics row -->
   <div class="flex flex-wrap mb4 gap3">
-    <div class="w-100 w-50-m w-25-l">
-      <div class="bg-white br2 pa3 ba b--paper-30 shadow-1">
-        <div class="f3 f2-l fw7">{$projects.filter(p => !p.archived).length}</div>
+    <div class="w-100 m:w-50 l:w-25 flex-1">
+      <div class="bg-white br2 pa3 l:pa4 ba b--paper-30 shadow-1">
+        <div class="f2 l:f1 fw7">{$projects.filter(p => !p.archived).length}</div>
         <div class="f7 ink-50">Active projects</div>
       </div>
     </div>
-    <div class="w-100 w-50-m w-25-l">
-      <div class="bg-white br2 pa3 ba b--paper-30 shadow-1">
-        <div class="f3 f2-l fw7">{$projects.reduce((acc, p) => acc + p.outputs.length, 0)}</div>
+    <div class="w-100 m:w-50 l:w-25 flex-1">
+      <div class="bg-white br2 pa3 l:pa4 ba b--paper-30 shadow-1">
+        <div class="f2 l:f1 fw7">{$projects.reduce((acc, p) => acc + p.outputs.length, 0)}</div>
         <div class="f7 ink-50">Total outputs</div>
       </div>
     </div>
-    <div class="w-100 w-50-m w-25-l">
-      <div class="bg-white br2 pa3 ba b--paper-30 shadow-1">
-        <div class="f3 f2-l fw7">{$projects.reduce((acc, p) => acc + p.graphs.length, 0)}</div>
+    <div class="w-100 m:w-50 l:w-25 flex-1">
+      <div class="bg-white br2 pa3 l:pa4 ba b--paper-30 shadow-1">
+        <div class="f2 l:f1 fw7">{$projects.reduce((acc, p) => acc + p.graphs.length, 0)}</div>
         <div class="f7 ink-50">Graphs</div>
       </div>
     </div>
-    <div class="w-100 w-50-m w-25-l">
-      <div class="bg-white br2 pa3 ba b--paper-30 shadow-1">
-        <div class="f3 f2-l fw7">{memberCount}</div>
+    <div class="w-100 m:w-50 l:w-25 flex-1">
+      <div class="bg-white br2 pa3 l:pa4 ba b--paper-30 shadow-1">
+        <div class="f2 l:f1 fw7">{memberCount}</div>
         <div class="f7 ink-50">Team seats</div>
       </div>
     </div>
@@ -112,7 +118,7 @@
   {#if filtered.length > 0}
     <div class="flex flex-wrap gap3">
       {#each filtered as p (p.id)}
-        <div class="w-100 w-50-m w-33-l">
+        <div class="w-100 m:w-50 l:w-33 flex-1">
           <div class="bg-white br2 pa3 ba b--paper-30 h-100 flex flex-column justify-between pointer hover-bg-paper-10 hover-shadow-2 hover-translate-y--1 transition-all shadow-1" role="button" tabindex="0" onclick={() => openProject(p)} onkeydown={(e) => e.key === 'Enter' && openProject(p)}>
             <div>
               <div class="flex items-center justify-between mb1">

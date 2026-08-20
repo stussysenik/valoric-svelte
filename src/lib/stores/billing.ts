@@ -3,9 +3,8 @@
 // Prices are per-seat/month. Managed is custom (contact sales).
 
 import { writable, derived } from 'svelte/store'
-import { org } from '$lib/org.js'
-
-export type Plan = 'free' | 'pro' | 'business'
+import { currentOrgGuaranteed, orgMembers } from './asset-graph.js'
+import type { Plan } from '../core/asset-graph.js'
 
 export interface PlanInfo {
   id: Plan
@@ -36,6 +35,13 @@ export const PLANS: Record<Plan, PlanInfo> = {
     price: 79,
     seatLimit: -1,
     features: ['Everything in Pro', 'Approval workflow', 'Shared libraries', 'Audit log', 'Priority support'],
+  },
+  managed: {
+    id: 'managed',
+    name: 'Managed',
+    price: -1,
+    seatLimit: -1,
+    features: ['VPC deployment', 'SCIM/SAML SSO', 'Dedicated instance', 'SLA', 'Custom emit targets'],
   },
 }
 
@@ -100,13 +106,12 @@ function createBillingStore() {
 
 export const billing = createBillingStore()
 
-/** Current monthly cost (derived from org members + billing plan). */
-export const monthlyCost = derived([billing, org], ([$b, $org]) => {
-  const seats = Math.max($org.members.length, $b.seats)
-  return PLANS[$b.plan].price * seats
+/** Current monthly cost (derived from the current org's plan + members). */
+export const monthlyCost = derived([currentOrgGuaranteed, orgMembers], ([$org, $members]) => {
+  return PLANS[$org.plan].price * Math.max($members.length, $org.seats)
 })
 
-/** Can the org upgrade to this plan? */
+/** Can the org upgrade to this plan? (delegates to the plan state machine). */
 export function canUpgradeTo(target: Plan, currentSeats: number): boolean {
   const info = PLANS[target]
   if (info.seatLimit === -1) return true

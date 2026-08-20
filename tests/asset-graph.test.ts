@@ -2,6 +2,7 @@
 
 import { describe, it, expect, beforeEach } from 'vitest'
 import { assetGraph } from '../src/lib/stores/asset-graph.js'
+import { canRole, ROLE_LEVELS } from '../src/lib/core/asset-graph.js'
 import { get } from 'svelte/store'
 
 describe('asset graph store', () => {
@@ -151,6 +152,67 @@ describe('asset graph store', () => {
     expect(g2.projects[0].outputs[0].feedback[0].body).toBe('Looks great!')
   })
 
+  it('refuses to remove the last owner', () => {
+    const orgId = assetGraph.createOrg('Acme Corp', 'founder@acme.com')
+    const g1 = get(assetGraph)
+    const ownerId = g1.organizations[0].members[0].id
+
+    assetGraph.removeMember(orgId, ownerId, ownerId)
+    expect(get(assetGraph).organizations[0].members).toHaveLength(1) // refused
+
+    // A non-owner can be removed once a second owner exists.
+    const editorId = assetGraph.inviteMember(orgId, 'dev@acme.com', 'editor', ownerId)
+    assetGraph.removeMember(orgId, editorId, ownerId)
+    expect(get(assetGraph).organizations[0].members).toHaveLength(1)
+  })
+
+  it('refuses to demote the last owner', () => {
+    const orgId = assetGraph.createOrg('Acme Corp', 'founder@acme.com')
+    const g1 = get(assetGraph)
+    const ownerId = g1.organizations[0].members[0].id
+
+    assetGraph.changeRole(orgId, ownerId, 'admin', ownerId)
+    expect(get(assetGraph).organizations[0].members[0].role).toBe('owner') // refused
+  })
+
+  it('enforces the plan state machine', () => {
+    const orgId = assetGraph.createOrg('Acme Corp', 'founder@acme.com')
+    const g1 = get(assetGraph)
+    const ownerId = g1.organizations[0].members[0].id
+
+    assetGraph.upgradePlan(orgId, 'pro', ownerId)
+    expect(get(assetGraph).organizations[0].plan).toBe('pro')
+
+    // free → managed is not self-serveable; upgrading pro to managed throws.
+    expect(() => assetGraph.upgradePlan(orgId, 'managed', ownerId)).toThrow()
+
+    // Downgrade pro → ... is refused (no lower tier). Stays pro.
+    expect(get(assetGraph).organizations[0].plan).toBe('pro')
+  })
+
+  it('refuses seats below member count', () => {
+    const orgId = assetGraph.createOrg('Acme Corp', 'founder@acme.com')
+    const ownerId = get(assetGraph).organizations[0].members[0].id
+    assetGraph.inviteMember(orgId, 'dev@acme.com', 'editor', ownerId)
+
+    assetGraph.setSeats(orgId, 1, ownerId) // 2 members, 1 seat → refused (invariant)
+    expect(get(assetGraph).organizations[0].seats).toBe(1) // unchanged
+    assetGraph.setSeats(orgId, 5, ownerId) // 5 >= 2 members → allowed
+    expect(get(assetGraph).organizations[0].seats).toBe(5)
+  })
+
+  it('refuses duplicate feedback from the same member', () => {
+    const orgId = assetGraph.createOrg('Acme Corp', 'founder@acme.com')
+    const ownerId = get(assetGraph).organizations[0].members[0].id
+    const projectId = assetGraph.createProject(orgId, 'Landing Page', '', ownerId)
+    const graphId = assetGraph.createGraph(orgId, projectId, 'Main Flow', ownerId)
+    const outputId = assetGraph.addOutput(orgId, projectId, graphId, 1, 'html', '/out.html', ownerId)
+
+    assetGraph.addFeedback(orgId, projectId, outputId, ownerId, 'First')
+    assetGraph.addFeedback(orgId, projectId, outputId, ownerId, 'Duplicate')
+    expect(get(assetGraph).projects[0].outputs[0].feedback).toHaveLength(1)
+  })
+
   it('creates libraries', () => {
     const orgId = assetGraph.createOrg('Acme Corp', 'founder@acme.com')
     const g1 = get(assetGraph)
@@ -179,5 +241,22 @@ describe('asset graph store', () => {
     expect(actions).toContain('graph.created')
     expect(actions).toContain('output.generated')
     expect(actions).toContain('output.status_changed')
+  })
+})
+
+describe('role hierarchy', () => {
+  it('has four ordered roles', () => {
+    expect(Object.keys(ROLE_LEVELS).length).toBe(4)
+    expect(ROLE_LEVELS.owner).toBeGreaterThan(ROLE_LEVELS.admin)
+    expect(ROLE_LEVELS.admin).toBeGreaterThan(ROLE_LEVELS.editor)
+    expect(ROLE_LEVELS.editor).toBeGreaterThan(ROLE_LEVELS.viewer)
+  })
+
+  it('canRole respects the hierarchy', () => {
+    expect(canRole('owner', 'viewer')).toBe(true)
+    expect(canRole('owner', 'owner')).toBe(true)
+    expect(canRole('admin', 'owner')).toBe(false)
+    expect(canRole('editor', 'editor')).toBe(true)
+    expect(canRole('viewer', 'editor')).toBe(false)
   })
 })

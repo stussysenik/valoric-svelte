@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { orgStore, orgMembers, type Role } from '$lib/stores/org-store.js'
+  import { assetGraph, currentOrgGuaranteed as orgStore, orgMembers, type MemberId, type SeatRole } from '$lib/stores/asset-graph.js'
   import { pushToast } from '$lib/stores/ui-store.js'
   import { homeScreen, setHomeScreen, type HomeScreen } from '$lib/stores/view-system.js'
 
   let orgName = $state($orgStore.name)
   let orgSlug = $state($orgStore.slug)
   let inviteEmail = $state('')
-  let inviteRole = $state<Role>('editor')
+  let inviteRole = $state<SeatRole>('editor')
   let saved = $state(false)
 
   let members = $derived($orgMembers)
   let home = $derived($homeScreen)
 
   function saveOrg() {
-    orgStore.updateSettings({ name: orgName, slug: orgSlug })
+    assetGraph.updateSettings({ name: orgName, slug: orgSlug })
     saved = true
     pushToast('Organization settings saved', 'success')
     setTimeout(() => saved = false, 1500)
@@ -21,7 +21,7 @@
 
   function invite() {
     if (!inviteEmail.trim()) return
-    const success = orgStore.inviteMember(inviteEmail.trim(), inviteRole)
+    const success = assetGraph.inviteByEmail(inviteEmail.trim(), inviteRole)
     if (success) {
       pushToast(`Invited ${inviteEmail.trim()}`, 'success')
       inviteEmail = ''
@@ -30,13 +30,15 @@
     }
   }
 
-  function removeMember(id: string) {
-    orgStore.removeMember(id)
+  function removeMember(id: MemberId) {
+    const orgId = $orgStore.id
+    const actor = $orgStore.members[0]?.id ?? ('' as MemberId)
+    assetGraph.removeMember(orgId, id, actor)
     pushToast('Member removed', 'info')
   }
 
-  function changeRole(id: string, role: Role) {
-    orgStore.setRole(id, role)
+  function changeRole(id: MemberId, role: SeatRole) {
+    assetGraph.setRole(id, role)
     pushToast('Role updated', 'success')
   }
 
@@ -57,8 +59,8 @@
   }
 </script>
 
-<div class="pa4 pa5-l mw8 center">
-  <h1 class="f2 f1-l fw7 mb1">Settings</h1>
+<div class="pa4 l:pa5 mw8 center">
+  <h1 class="f2 l:f1 fw7 mb1">Settings</h1>
   <p class="ink-70 f5 mb4 lh-copy">Organization, team, and workspace preferences.</p>
 
   <!-- Home screen preference -->
@@ -87,11 +89,11 @@
   <div class="bg-white br2 pa3 ba b--paper-30 mb4 shadow-1">
     <h2 class="f5 fw6 mb3">Organization</h2>
     <div class="flex flex-wrap gap3 mb3">
-      <div class="w-100 w-50-l flex-1">
+      <div class="w-100 l:w-50 flex-1">
         <label for="org-name" class="f7 ink-50 db mb1">Name</label>
         <input id="org-name" bind:value={orgName} class="w-100 pa2 br2 ba b--paper-40 f6 outline-0 focus-b--blue-60 transition-all" />
       </div>
-      <div class="w-100 w-50-l flex-1">
+      <div class="w-100 l:w-50 flex-1">
         <label for="org-slug" class="f7 ink-50 db mb1">Slug</label>
         <input id="org-slug" bind:value={orgSlug} class="w-100 pa2 br2 ba b--paper-40 f6 outline-0 focus-b--blue-60 transition-all" />
       </div>
@@ -122,7 +124,7 @@
           <tr class="bg-paper-20">
             <th class="tl pa2 f7">Email</th>
             <th class="tl pa2 f7">Role</th>
-            <th class="tl pa2 f7 dn di-m">Joined</th>
+            <th class="tl pa2 f7 dn l:db">Joined</th>
             <th class="tr pa2 f7">Actions</th>
           </tr>
         </thead>
@@ -133,7 +135,7 @@
               <td class="pa2">
                 <select
                   value={m.role}
-                  onchange={(e) => changeRole(m.id, e.currentTarget.value as Role)}
+                  onchange={(e) => changeRole(m.id, e.currentTarget.value as SeatRole)}
                   class="pa1 br1 ba b--paper-40 f7 outline-0"
                 >
                   <option value="owner">Owner</option>
@@ -142,7 +144,7 @@
                   <option value="viewer">Viewer</option>
                 </select>
               </td>
-              <td class="pa2 ink-50 dn di-m">{new Date(m.joinedAt).toLocaleDateString()}</td>
+              <td class="pa2 ink-50 dn l:db">{new Date(m.joinedAt).toLocaleDateString()}</td>
               <td class="pa2 tr">
                 {#if m.role !== 'owner'}
                   <button class="f7 red-60 bn bg-transparent pointer hover-red-70 transition-all" onclick={() => removeMember(m.id)}>Remove</button>

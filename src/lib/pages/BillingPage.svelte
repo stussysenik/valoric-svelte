@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { orgStore } from '$lib/stores/org-store.js'
+  import { assetGraph, currentOrgGuaranteed as orgStore, orgMembers } from '$lib/stores/asset-graph.js'
+  import type { Plan } from '$lib/core/asset-graph.js'
   import { pushToast } from '$lib/stores/ui-store.js'
 
-  const plans = [
+  const plans: { id: Plan; name: string; price: number; period: string; features: string[] }[] = [
     { id: 'free' as const, name: 'Free', price: 0, period: 'forever', features: ['1 project', '3 nodes max', 'HTML export', 'Community support'] },
     { id: 'pro' as const, name: 'Pro', price: 29, period: '/seat/mo', features: ['Unlimited projects', 'AI prompt panel', 'Svelte + HTML export', 'Version history', 'Email support'] },
     { id: 'business' as const, name: 'Business', price: 79, period: '/seat/mo', features: ['Real-time multiplayer', 'Approval workflow', 'Shared libraries', 'Audit log', 'Priority support'] },
@@ -10,7 +11,7 @@
   ]
 
   let currentPlan = $derived($orgStore.plan)
-  let seats = $derived($orgStore.members.length)
+  let seats = $derived($orgMembers.length)
 
   function monthlyCost(planId: string, seatCount: number): number {
     const p = plans.find((pl) => pl.id === planId)
@@ -18,13 +19,19 @@
     return p.price * seatCount
   }
 
-  function upgrade(planId: string) {
+  function upgrade(planId: Plan) {
     if (planId === 'managed') {
       pushToast('Contact sales@valoric.dev for Managed hosting', 'info')
       return
     }
-    orgStore.updateSettings({ plan: planId as typeof currentPlan })
-    pushToast(`Upgraded to ${plans.find(p => p.id === planId)?.name}`, 'success')
+    const orgId = $orgStore.id
+    const actor = $orgStore.members[0]?.id ?? ('' as any)
+    try {
+      assetGraph.upgradePlan(orgId, planId, actor)
+      pushToast(`Upgraded to ${plans.find(p => p.id === planId)?.name}`, 'success')
+    } catch {
+      pushToast('Plan change not allowed', 'error')
+    }
   }
 
   const invoices = [
@@ -34,8 +41,8 @@
   ]
 </script>
 
-<div class="pa4 pa5-l mw8 center">
-  <h1 class="f2 f1-l fw7 mb1">Billing</h1>
+<div class="pa4 l:pa5 mw8 center">
+  <h1 class="f2 l:f1 fw7 mb1">Billing</h1>
   <p class="ink-70 f5 mb4 lh-copy">Manage your plan, seats, and invoices.</p>
 
   <!-- Current plan summary -->
@@ -61,7 +68,7 @@
   <h2 class="f5 fw6 mb3">Plans</h2>
   <div class="flex flex-wrap gap3 mb5">
     {#each plans as plan}
-      <div class="w-100 w-50-m w-25-l">
+      <div class="w-100 m:w-50 l:w-25 flex-1">
         <div class="bg-white br2 pa3 h-100 flex flex-column shadow-1 transition-all"
           class:ba={plan.id === currentPlan}
           class:b--blue-60={plan.id === currentPlan}
@@ -70,10 +77,10 @@
           <h3 class="f5 fw6 mb1">{plan.name}</h3>
           <div class="mb2">
             {#if plan.price >= 0}
-              <span class="f2 f1-l fw7">${plan.price}</span>
+              <span class="f2 l:f1 fw7">${plan.price}</span>
               <span class="ink-50 f6">{plan.period}</span>
             {:else}
-              <span class="f2 f1-l fw7">Custom</span>
+              <span class="f2 l:f1 fw7">Custom</span>
             {/if}
           </div>
           <ul class="list pl0 flex-1 mb3">
@@ -107,7 +114,7 @@
     <p class="ink-50 f7 mb2">Current team: {seats} member{seats !== 1 ? 's' : ''}</p>
     {#if currentPlan !== 'free' && currentPlan !== 'managed'}
       <div class="flex items-center gap3 flex-wrap">
-        <span class="f3 f2-l fw7">${monthlyCost(currentPlan, seats)}</span>
+        <span class="f3 l:f2 fw7">${monthlyCost(currentPlan, seats)}</span>
         <span class="ink-50 f6">/month ({seats} × ${plans.find(p => p.id === currentPlan)?.price})</span>
       </div>
     {:else if currentPlan === 'free'}

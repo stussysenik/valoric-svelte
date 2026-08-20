@@ -31,6 +31,19 @@ export type {
 
 export type SeatRole = 'owner' | 'admin' | 'editor' | 'viewer'
 
+/** Role hierarchy for permission checks. Higher number = more privilege. */
+export const ROLE_LEVELS: Record<SeatRole, number> = {
+  viewer: 1,
+  editor: 2,
+  admin: 3,
+  owner: 4,
+}
+
+/** Can `role` perform an action requiring `minRole`? */
+export function canRole(role: SeatRole, minRole: SeatRole): boolean {
+  return ROLE_LEVELS[role] >= ROLE_LEVELS[minRole]
+}
+
 export interface Member {
   readonly id: MemberId
   readonly orgId: OrgId
@@ -48,12 +61,54 @@ export interface DomainConfig {
 export interface Organization {
   readonly id: OrgId
   readonly name: string
+  readonly slug: string
   readonly createdAt: number
-  readonly plan: 'free' | 'pro' | 'business' | 'managed'
+  readonly plan: Plan
   readonly seats: number
   readonly members: Member[]
   readonly libraries: Library[]
   readonly domain?: DomainConfig
+  readonly inviteCode?: string
+}
+
+// ---------------------------------------------------------------------------
+// Plan state machine — plan changes follow defined upgrade/downgrade rules.
+//
+// A caller names a target plan and the machine says yes/no; it never teleports
+// a plan by writing a field. `managed` is terminal-by-sales: it can only be
+// set by an admin process (contact sales), never self-served.
+// ---------------------------------------------------------------------------
+
+export type Plan = 'free' | 'pro' | 'business' | 'managed'
+
+/**
+ * The only plan moves the rules allow. `managed` is excluded from self-service
+ * because it requires a sales contact. Downgrades (business→pro) are allowed
+ * but flagged as data-loss at the call site.
+ */
+const PLAN_TRANSITIONS: Record<Plan, readonly Plan[]> = {
+  free: ['pro', 'business'],
+  pro: ['business'],
+  business: ['pro'],
+  managed: [],
+}
+
+/** Can an org on `from` self-serve an upgrade to `to`? */
+export function canUpgrade(from: Plan, to: Plan): boolean {
+  if (from === to) return false
+  return PLAN_TRANSITIONS[from].includes(to)
+}
+
+/**
+ * Resolve a plan change, throwing on an illegal jump. Centralizes the rule so
+ * no caller can teleport a plan by directly writing the field.
+ */
+export function resolvePlanChange(from: Plan, to: Plan): Plan {
+  if (from === to) return from
+  if (!canUpgrade(from, to)) {
+    throw new Error(`illegal plan change: cannot move '${from}' -> '${to}'`)
+  }
+  return to
 }
 
 // ---------------------------------------------------------------------------
