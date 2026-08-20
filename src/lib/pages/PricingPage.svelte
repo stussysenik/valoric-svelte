@@ -68,16 +68,16 @@
   ]
 </script>
 
-<div class="pa4 pa5-l mw8 center">
+<div class="pa4 l:pa5 mw8 center">
   <div class="tc mb5">
-    <h1 class="f1 f-headline-l fw8 mb2">Pricing</h1>
-    <p class="f4 f3-l ink-70 mw6 center lh-copy">Free to start. Scale when your team does. No hidden fees, no usage-based surprises.</p>
+    <h1 class="f1 l:f-headline fw8 mb2">Pricing</h1>
+    <p class="f4 l:f3 ink-70 mw6 center lh-copy">Free to start. Scale when your team does. No hidden fees, no usage-based surprises.</p>
   </div>
 
   <!-- Tier grid -->
   <div class="flex flex-wrap gap3 mb5">
     {#each tiers as tier}
-      <div class="w-100 w-50-m w-25-l">
+      <div class="w-100 m:w-50 l:w-25">
         <div class="bg-white br2 pa3 h-100 flex flex-column shadow-1 transition-all"
           class:ba={tier.primary}
           class:b--blue-60={tier.primary}
@@ -92,7 +92,7 @@
           </div>
           <p class="ink-50 f7 mb2">{tier.tagline}</p>
           <div class="mb2">
-            <span class="f2 f1-l fw7">{tier.price}</span>
+            <span class="f2 l:f1 fw7">{tier.price}</span>
             <span class="ink-50 f6">{tier.period}</span>
           </div>
           <ul class="list pl0 flex-1 mb3">
@@ -146,10 +146,10 @@
   </div>
 
   <!-- FAQ -->
-  <h2 class="f3 f2-l fw7 tc mb4">Frequently asked questions</h2>
+  <h2 class="f3 l:f2 fw7 tc mb4">Frequently asked questions</h2>
   <div class="flex flex-wrap gap3 mb4">
     {#each faqs as faq}
-      <div class="w-100 w-50-l">
+      <div class="w-100 l:w-50">
         <div class="bg-white br2 pa3 ba b--paper-30 shadow-1 h-100">
           <h3 class="f5 fw6 mb1">{faq.q}</h3>
           <p class="ink-70 f6 lh-copy">{faq.a}</p>
@@ -160,7 +160,7 @@
 
   <!-- CTA -->
   <div class="bg-ink-100 br2 pa4 tc shadow-3">
-    <h2 class="f3 f2-l fw7 white mb2">Ready to ship?</h2>
+    <h2 class="f3 l:f2 fw7 white mb2">Ready to ship?</h2>
     <p class="ink-40 f5 mb3 lh-copy">Free microkernel, open source core, charge from day one for teams.</p>
     <div class="flex flex-wrap justify-center gap2">
       <button class="bg-blue-60 white pa3 ph4 br2 bn f5 fw6 pointer hover-bg-blue-70 transition-all" onclick={() => router.navigate('editor')}>

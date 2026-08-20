@@ -301,7 +301,7 @@
       <NodeGraphCanvas />
     </div>
   {:else if mode === 'svelte'}
-    <div class="pa3 pa4-l flex-1 overflow-auto">
+    <div class="pa3 l:pa4 flex-1 overflow-auto">
       <div class="mw8 center">
         <div class="flex items-center justify-between mb2 pa2 bg-ink-100 br2 br--top">
           <div class="flex items-center gap2">
@@ -319,7 +319,7 @@
       </div>
     </div>
   {:else if mode === 'html'}
-    <div class="pa3 pa4-l flex-1 overflow-auto">
+    <div class="pa3 l:pa4 flex-1 overflow-auto">
       <div class="mw8 center">
         <div class="flex items-center justify-between mb2 pa2 bg-ink-100 br2 br--top">
           <div class="flex items-center gap2">
@@ -337,7 +337,7 @@
       </div>
     </div>
   {:else if mode === 'ir'}
-    <div class="pa3 pa4-l flex-1 overflow-auto">
+    <div class="pa3 l:pa4 flex-1 overflow-auto">
       <div class="mw8 center">
         <div class="flex items-center justify-between mb2 pa2 bg-ink-100 br2 br--top">
           <div class="flex items-center gap2">
@@ -422,9 +422,9 @@
   {:else if node.t === 'NGrid'}
     <div class="grid" style="grid-template-columns:repeat({node.cols === 'c2' ? 2 : node.cols === 'c3' ? 3 : node.cols === 'c4' ? 4 : 6},1fr);gap:{gapValue(node.gap)};min-height:40px;">
       {#if node.kids.length === 0}
-        <span class="f7 ink-30 italic" style="grid-column:1/-1">empty grid</span>
+        <span class="f7 ink-30 italic col-span-full">empty grid</span>
       {:else}
-        <span class="f7 ink-50" style="grid-column:1/-1">{node.kids.length} children</span>
+        <span class="f7 ink-50 col-span-full">{node.kids.length} children</span>
       {/if}
     </div>
   {:else if node.t === 'NCheckout'}

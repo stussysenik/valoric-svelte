@@ -44,7 +44,7 @@
   }
 </script>
 
-<div class="bg-white bb b--paper-30 pa2 ph3-l flex flex-wrap items-center justify-between gap2 select-none">
+<div class="bg-white bb b--paper-30 pa2 l:ph3 flex flex-wrap items-center justify-between gap2 select-none">
   <!-- Left: Navigation & Document Status -->
   <div class="flex items-center gap2 flex-wrap">
     <button

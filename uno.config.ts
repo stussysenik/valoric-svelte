@@ -1,8 +1,8 @@
-import { defineConfig, presetMini } from 'unocss'
+import { defineConfig, presetUno } from 'unocss'
 import type { UserConfig } from 'unocss'
 
 const config: UserConfig = {
-  presets: [presetMini()],
+  presets: [presetUno()],
   content: {
     pipeline: {
       include: [/\.(svelte|ts|js|html)($|\?)/],
@@ -217,6 +217,7 @@ const config: UserConfig = {
     ['w-auto', { width: 'auto' }],
     ['w5', { width: '16rem' }],
     ['w4', { width: '8rem' }],
+    ['w3', { width: '4rem' }],
 
     // ── Max-width ──
     ['mw-100', { 'max-width': '100%' }],
@@ -326,6 +327,9 @@ const config: UserConfig = {
     ['resize-y', { resize: 'vertical' }],
     ['resize-x', { resize: 'horizontal' }],
 
+    // ── Grid column span ──
+    ['col-span-full', { 'grid-column': '1 / -1' }],
+
     // ── List ──
     ['list-style-none', { 'list-style': 'none' }],
 
@@ -405,6 +409,9 @@ const config: UserConfig = {
     ['ml3', { 'margin-left': '1rem' }],
     ['ml4', { 'margin-left': '1.5rem' }],
     ['ml5', { 'margin-left': '2rem' }],
+    ['ml6', { 'margin-left': '4rem' }],
+    ['ml7', { 'margin-left': '8rem' }],
+    ['ml8', { 'margin-left': '16rem' }],
     ['ml-auto', { 'margin-left': 'auto' }],
     ['mr0', { 'margin-right': '0' }],
     ['mr1', { 'margin-right': '0.25rem' }],
@@ -495,6 +502,8 @@ const config: UserConfig = {
     ['gap4', { gap: '1.5rem' }],
     ['gap5', { gap: '2rem' }],
     ['gap6', { gap: '3rem' }],
+    ['gap7', { gap: '4rem' }],
+    ['gap8', { gap: '8rem' }],
 
     // ── Opacity ──
     ['o-0', { opacity: '0' }],

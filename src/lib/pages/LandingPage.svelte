@@ -26,7 +26,7 @@
      HERO
      ═══════════════════════════════════════════════════════════════════════ -->
 <section class="bg-paper-20 pv4 ph3 overflow-hidden">
-  <div class="mw8 center pv4-l">
+  <div class="mw8 center l:pv4">
     <!-- Badge -->
     <div class="tc mb4">
       <span class="inline-flex items-center gap2 bg-white ba b--paper-40 ph3 py1 br999 f7 fw5 ink-70">
@@ -36,12 +36,12 @@
     </div>
 
     <!-- Headline -->
-    <h1 class="f2 f1-l fw8 lh-title tc mw6 center mb3 tracked-tight">
+    <h1 class="f2 l:f1 fw8 lh-title tc mw6 center mb3 tracked-tight">
       Ship a landing page<br>
       <span class="blue-60">before lunch.</span>
     </h1>
 
-    <p class="f4 f3-l ink-70 tc mw6 center lh-copy mb4">
+    <p class="f4 l:f3 ink-70 tc mw6 center lh-copy mb4">
       Draw it on a canvas. Let AI generate and refine. Get your team's approval. Host it on your own domain. No week-long dev cycle.
     </p>
 
@@ -73,15 +73,15 @@
     </div>
 
     <!-- CTAs -->
-    <div class="flex flex-column flex-row-l flex-wrap justify-center items-center gap3 mb5">
+    <div class="flex flex-column l:flex-row flex-wrap justify-center items-center gap3 mb5">
       <button
-        class="bg-blue-60 white pa3 ph4 br2 bn f5 fw6 pointer hover-bg-blue-70 shadow-2 w-100 w-auto-l"
+        class="bg-blue-60 white pa3 ph4 br2 bn f5 fw6 pointer hover-bg-blue-70 shadow-2 w-100 l:w-auto"
         onclick={() => router.navigate('editor')}
       >
         Open the editor →
       </button>
       <button
-        class="bg-white pa3 ph4 br2 ba b--paper-40 f5 fw5 pointer hover-bg-paper-20 w-100 w-auto-l"
+        class="bg-white pa3 ph4 br2 ba b--paper-40 f5 fw5 pointer hover-bg-paper-20 w-100 l:w-auto"
         onclick={() => router.navigate('pricing')}
       >
         See plans
@@ -89,10 +89,10 @@
     </div>
 
     <!-- Trust strip — replaces telemetry with human-meaningful proof -->
-    <div class="bg-white br2 ba b--paper-40 pa3 mw7 center flex flex-column flex-row-l justify-around items-center tc gap3 gap0-l">
+    <div class="bg-white br2 ba b--paper-40 pa3 mw7 center flex flex-column l:flex-row justify-around items-center tc gap3 l:gap0">
       {#each trust as t}
         <div class="pa2">
-          <div class="f4 f3-l fw7 ink-100">{t.metric}</div>
+          <div class="f4 l:f3 fw7 ink-100">{t.metric}</div>
           <div class="f7 ink-50 uppercase tracked fw6">{t.label}</div>
         </div>
       {/each}
@@ -103,10 +103,10 @@
 <!-- ═══════════════════════════════════════════════════════════════════════
      HOW IT WORKS — three steps, scannable
      ═══════════════════════════════════════════════════════════════════════ -->
-<section class="pa4 pa5-l mw8 center">
-  <h2 class="f3 f2-l fw7 tc mb4">Three steps to a shipped page</h2>
+<section class="pa4 l:pa5 mw8 center">
+  <h2 class="f3 l:f2 fw7 tc mb4">Three steps to a shipped page</h2>
 
-  <div class="flex flex-column flex-row-l gap3">
+  <div class="flex flex-column l:flex-row gap3">
     {#each steps as step, i}
       <div class="flex-1 bg-paper-20 br2 pa4">
         <div class="flex items-center justify-between mb2">
@@ -123,9 +123,9 @@
 <!-- ═══════════════════════════════════════════════════════════════════════
      COMPARISON — scannable, honest
      ═══════════════════════════════════════════════════════════════════════ -->
-<section class="bg-paper-20 pa4 pa5-l bt bb b--paper-40">
+<section class="bg-paper-20 pa4 l:pa5 bt bb b--paper-40">
   <div class="mw8 center">
-    <h2 class="f3 f2-l fw7 tc mb4">The difference</h2>
+    <h2 class="f3 l:f2 fw7 tc mb4">The difference</h2>
 
     <div class="bg-white br2 ba b--paper-40 overflow-hidden shadow-1">
       <div class="flex bg-paper-20 pa3 bb b--paper-40 f7 fw7 uppercase tracked">
@@ -147,21 +147,21 @@
 <!-- ═══════════════════════════════════════════════════════════════════════
      FINAL CTA
      ═══════════════════════════════════════════════════════════════════════ -->
-<section class="bg-ink-100 pv5-l pv4 ph3">
+<section class="bg-ink-100 l:pv5 pv4 ph3">
   <div class="mw6 center tc">
-    <h2 class="f3 f2-l fw7 white mb2">Start with the free core.</h2>
+    <h2 class="f3 l:f2 fw7 white mb2">Start with the free core.</h2>
     <p class="ink-40 f5 mb4 lh-copy">
       One project, full power, no credit card. Add seats and approval workflows when your team grows.
     </p>
-    <div class="flex flex-column flex-row-l flex-wrap justify-center gap3">
+    <div class="flex flex-column l:flex-row flex-wrap justify-center gap3">
       <button
-        class="bg-blue-60 white pa3 ph4 br2 bn f5 fw6 pointer hover-bg-blue-70 w-100 w-auto-l"
+        class="bg-blue-60 white pa3 ph4 br2 bn f5 fw6 pointer hover-bg-blue-70 w-100 l:w-auto"
         onclick={() => router.navigate('editor')}
       >
         Open the editor →
       </button>
       <button
-        class="bg-white-10 white pa3 ph4 br2 bn f5 pointer hover-bg-white-20 w-100 w-auto-l"
+        class="bg-white-10 white pa3 ph4 br2 bn f5 pointer hover-bg-white-20 w-100 l:w-auto"
         onclick={() => router.navigate('pricing')}
       >
         Compare plans

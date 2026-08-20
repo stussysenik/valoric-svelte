@@ -41,7 +41,7 @@ The student session picks up the most recent change as queue head, works the pha
 
 **Spec:** `openspec/changes/branded-id-types/specs/ids.spec.md`
 
-### 2. parse-serialize-hardening (~100 LOC) — NEXT
+### 2. parse-serialize-hardening (~100 LOC) ✅ COMPLETE
 
 **Why:** The parser and serializer are the boundary — the only place where external data enters the IR. Right now they're full of blind casts (`okAs<T>(value as T)`), default cases that silently pass through unknown types, and `readLitVal` that assumes all arrays are strings.
 
@@ -51,9 +51,9 @@ The student session picks up the most recent change as queue head, works the pha
 
 **Spec:** `openspec/changes/parse-serialize-hardening/specs/boundary.spec.md`
 
-### 3. immutable-fold-state-machines (~220 LOC)
+### 3. immutable-fold-state-machines (~220 LOC) ✅ COMPLETE
 
-**Why:** `state = fold(events)` is the core promise — pure, deterministic, replayable. But `FoldState.cells` is mutable, `applyAction` silently ignores 4 of 7 action types, and `applyEvent` no-ops on `struct`/`mark`. The fold is a lie.
+**Why:** `state = fold(events)` is the core promise — pure, deterministic, replayable. But `FoldState.cells` is mutable, `applyAction` silently ignores 4 of 7 action types, and `applyEvent` no-ops on `struct`/`mark`. The fold was a lie.
 
 **What:** Immutable `FoldState` (readonly cells/slots), exhaustive action/event handling, status state machine (`draft → review → approved → shipped`), archive guard encoded as state.
 
@@ -61,9 +61,9 @@ The student session picks up the most recent change as queue head, works the pha
 
 **Spec:** `openspec/changes/immutable-fold-state-machines/specs/fold-state-machine.spec.md`
 
-### 4. b2b-asset-graph-invariants (~180 LOC)
+### 4. b2b-asset-graph-invariants (~180 LOC) ✅ COMPLETE
 
-**Why:** The asset graph (`Organization → Project → Graph → Output`) is the B2B data core, but it has no invariants. An org can have zero owners. A plan can teleport from `managed` to `free`. Seats can diverge from actual member count.
+**Why:** The asset graph (`Organization → Project → Graph → Output`) is the B2B data core, but it had no invariants. An org could have zero owners. A plan could teleport from `managed` to `free`. Seats could diverge from actual member count.
 
 **What:** Minimum owner invariant, plan state machine (no teleportation), feedback deduplication, seat invariant (`purchasedSeats >= actualMembers`), single org store consolidation.
 
