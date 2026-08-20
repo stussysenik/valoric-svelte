@@ -103,6 +103,12 @@ function createAssetGraphStore() {
     }))
   }
 
+  /** Archive guard: operations on archived projects are refused. Returns true
+   *  if the project is archived (and thus the operation must not proceed). */
+  function assertArchived(projectId: ProjectId): Project | undefined {
+    return get(assetGraph).projects.find((p) => p.id === projectId && p.archived)
+  }
+
   return {
     subscribe,
 
@@ -234,6 +240,7 @@ function createAssetGraphStore() {
     // --- Graph ---
 
     createGraph(orgId: OrgId, projectId: ProjectId, name: string, actor: MemberId): GraphId {
+      if (assertArchived(projectId)) return '' as GraphId
       const graphId = GraphIdCtor(uid('graph'))
       const ref: GraphRef = {
         id: graphId,
@@ -280,6 +287,7 @@ function createAssetGraphStore() {
       url: string,
       actor: MemberId,
     ): OutputId {
+      if (assertArchived(projectId)) return '' as OutputId
       const outputId = OutputIdCtor(uid('out'))
       const output: Output = {
         id: outputId,
