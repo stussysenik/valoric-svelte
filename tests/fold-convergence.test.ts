@@ -14,6 +14,7 @@ import { createEvent, type ValoricEvent, type EventKind } from '../src/lib/core/
 import { counterTemplate } from '../src/lib/templates/counter.js'
 import { todoTemplate } from '../src/lib/templates/todo.js'
 import { equal } from '../src/lib/core/canonical.js'
+import type { CellId } from '../src/lib/core/ids.js'
 
 /** Shuffle an array (Fisher-Yates) — deterministic with seeded random. */
 function shuffle<T>(arr: T[], seed: number): T[] {
@@ -35,7 +36,7 @@ function statesEqual(a: FoldState, b: FoldState): boolean {
 
 /** Generate a sequence of test events. */
 function generateEvents(count: number, seed: number): ValoricEvent[] {
-  const kinds: EventKind[] = ['key', 'pointer', 'struct', 'mark']
+  const kinds: EventKind[] = ['key', 'pointer']
   const events: ValoricEvent[] = []
   let s = seed
   for (let i = 0; i < count; i++) {
@@ -43,11 +44,9 @@ function generateEvents(count: number, seed: number): ValoricEvent[] {
     const kind = kinds[Math.abs(s) % kinds.length]!
     const payload =
       kind === 'key'
-        ? { cell: 'count', val: { t: 'VInt', i: i } }
-        : kind === 'pointer'
-          ? { action: { t: 'AIncr', cell: 'count' } }
-          : { data: `seed-${i}` }
-    events.push(createEvent(i, 'human', kind, payload))
+        ? { cell: 'count' as CellId, val: { t: 'VInt', i: i } }
+        : { action: { t: 'AIncr', cell: 'count' as CellId } }
+    events.push(createEvent({ k: kind, p: payload }, i, 'human'))
   }
   return events
 }
@@ -59,8 +58,8 @@ describe('fold convergence', () => {
     // to get two distinct cells.
     const app = todoTemplate()
     const events: ValoricEvent[] = [
-      createEvent(0, 'human', 'key', { cell: 'todos', val: { t: 'VList', of: { t: 'TRec', fields: [] }, items: [{ t: 'VRec', fields: { text: { t: 'VStr', s: 'a' }, done: { t: 'VBool', b: false } } }] } }),
-      createEvent(1, 'human', 'key', { cell: 'input', val: { t: 'VStr', s: 'hello' } }),
+      createEvent({ k: 'key', p: { cell: 'todos' as CellId, val: { t: 'VList', of: { t: 'TRec', fields: [] }, items: [{ t: 'VRec', fields: { text: { t: 'VStr', s: 'a' }, done: { t: 'VBool', b: false } } }] } } }, 0, 'human'),
+      createEvent({ k: 'key', p: { cell: 'input' as CellId, val: { t: 'VStr', s: 'hello' } } }, 1, 'human'),
     ]
 
     const ordered = fold(events, app)
@@ -108,9 +107,9 @@ describe('fold convergence', () => {
   it('fold applies events in sequence order', () => {
     const app = counterTemplate()
     const events: ValoricEvent[] = [
-      createEvent(0, 'human', 'key', { cell: 'count', val: { t: 'VInt', i: 10 } }),
-      createEvent(1, 'human', 'key', { cell: 'count', val: { t: 'VInt', i: 20 } }),
-      createEvent(2, 'human', 'key', { cell: 'count', val: { t: 'VInt', i: 30 } }),
+      createEvent({ k: 'key', p: { cell: 'count' as CellId, val: { t: 'VInt', i: 10 } } }, 0, 'human'),
+      createEvent({ k: 'key', p: { cell: 'count' as CellId, val: { t: 'VInt', i: 20 } } }, 1, 'human'),
+      createEvent({ k: 'key', p: { cell: 'count' as CellId, val: { t: 'VInt', i: 30 } } }, 2, 'human'),
     ]
 
     const state = fold(events, app)
@@ -133,10 +132,10 @@ describe('replay', () => {
   it('replay up to midpoint produces intermediate state', () => {
     const app = counterTemplate()
     const events: ValoricEvent[] = [
-      createEvent(0, 'human', 'key', { cell: 'count', val: { t: 'VInt', i: 1 } }),
-      createEvent(1, 'human', 'key', { cell: 'count', val: { t: 'VInt', i: 2 } }),
-      createEvent(2, 'human', 'key', { cell: 'count', val: { t: 'VInt', i: 3 } }),
-      createEvent(3, 'human', 'key', { cell: 'count', val: { t: 'VInt', i: 4 } }),
+      createEvent({ k: 'key', p: { cell: 'count' as CellId, val: { t: 'VInt', i: 1 } } }, 0, 'human'),
+      createEvent({ k: 'key', p: { cell: 'count' as CellId, val: { t: 'VInt', i: 2 } } }, 1, 'human'),
+      createEvent({ k: 'key', p: { cell: 'count' as CellId, val: { t: 'VInt', i: 3 } } }, 2, 'human'),
+      createEvent({ k: 'key', p: { cell: 'count' as CellId, val: { t: 'VInt', i: 4 } } }, 3, 'human'),
     ]
 
     const midState = replay(events, app, 2)

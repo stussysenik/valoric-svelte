@@ -23,7 +23,7 @@
 </script>
 
 <!-- Mobile header -->
-<header class="db dn-l fixed top-0 left-0 right-0 bg-ink-100 pa3 flex items-center justify-between z-30 shadow-2">
+<header class="fixed top-0 left-0 right-0 bg-ink-100 pa3 ph4-l flex items-center justify-between z-30 shadow-2">
   <div class="flex items-center">
     <span class="white f4 fw6">V</span>
     <span class="white f6 ml2">{$orgStore.name}</span>
@@ -49,9 +49,10 @@
 <div class="flex min-vh-100">
   <!-- Sidebar -->
   <aside
-    class="bg-ink-100 w5 fixed-l top-0 left-0 bottom-0 flex flex-column z-30 transition-transform"
+    class="bg-ink-100 w5 fixed top-0 left-0 bottom-0 flex flex-column z-30 transition-transform"
     class:dn={!sidebarOpen}
-    class:db-l={true}
+    class:db={sidebarOpen}
+    class:fixed-l={true}
   >
     <!-- Brand -->
     <div class="pa3 bb b--white-10 flex items-center justify-between">

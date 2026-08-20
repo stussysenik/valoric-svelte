@@ -127,13 +127,13 @@ describe('asset graph store', () => {
     const outputId = assetGraph.addOutput(orgId, projectId, graphId, 1, 'html', '/out/page.html', ownerId)
     expect(get(assetGraph).projects[0].outputs[0].status).toBe('draft')
 
-    assetGraph.changeOutputStatus(orgId, projectId, outputId, 'review', ownerId)
+    assetGraph.changeOutputStatus(orgId, projectId, outputId, 'submit', ownerId)
     expect(get(assetGraph).projects[0].outputs[0].status).toBe('review')
 
-    assetGraph.changeOutputStatus(orgId, projectId, outputId, 'approved', ownerId)
+    assetGraph.changeOutputStatus(orgId, projectId, outputId, 'approve', ownerId)
     expect(get(assetGraph).projects[0].outputs[0].status).toBe('approved')
 
-    assetGraph.changeOutputStatus(orgId, projectId, outputId, 'shipped', ownerId)
+    assetGraph.changeOutputStatus(orgId, projectId, outputId, 'ship', ownerId)
     expect(get(assetGraph).projects[0].outputs[0].status).toBe('shipped')
   })
 
@@ -170,7 +170,7 @@ describe('asset graph store', () => {
     const projectId = assetGraph.createProject(orgId, 'Landing Page', '', ownerId)
     const graphId = assetGraph.createGraph(orgId, projectId, 'Main Flow', ownerId)
     const outputId = assetGraph.addOutput(orgId, projectId, graphId, 1, 'html', '/out/page.html', ownerId)
-    assetGraph.changeOutputStatus(orgId, projectId, outputId, 'review', ownerId)
+    assetGraph.changeOutputStatus(orgId, projectId, outputId, 'submit', ownerId)
 
     const g2 = get(assetGraph)
     const actions = g2.auditLog.map((a) => a.action as string)

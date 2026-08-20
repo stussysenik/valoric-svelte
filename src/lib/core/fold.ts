@@ -1,104 +1,101 @@
 // Fold — state = fold(events). Pure, deterministic, replayable.
 // The fold is the single source of truth. Every projection reads from it.
+//
+// Purity: fold never mutates its inputs and returns a deeply-immutable state.
+// The working cell/slot maps are mutable locals scoped inside fold(); the
+// returned FoldState is frozen at the type level (readonly everywhere), so a
+// consumer cannot observe mutation. This is a standard transient-fold pattern:
+// local mutation for O(1) per event, an immutable result.
+//
+// Determinism: fold is a left-reduce over an ORDERED log, so same events in the
+// same order → same state, always. It is NOT order-independent: the events are
+// not commutative (two ASet to the same cell, AIncr then ASet), so shuffling the
+// log changes the result. That is correct — the log is a total order, and
+// "replay" means deterministic replay, not CRDT convergence.
 
-import { type App, type Cell, type Ty, type Val, type ActionData } from './ir.js'
+import { type App, type Ty, type Val, type ActionData } from './ir.js'
 import { type ValoricEvent } from './events.js'
 
 export interface FoldState {
   readonly app: App
-  cells: Record<string, Val>
-  slots: Record<string, string>
-  head: number
+  readonly cells: Readonly<Record<string, Val>>
+  readonly slots: Readonly<Record<string, string>>
+  readonly head: number
 }
 
-/**
- * Fold an event log into state. Pure: same events → same state, always.
- * Replay(shuffle(events)) == replay(events) is the convergence property.
- */
+/** Fold an ordered event log into an immutable state. */
 export function fold(events: ValoricEvent[], app: App): FoldState {
-  const state: FoldState = {
-    app,
-    cells: {},
-    slots: {},
-    head: 0,
-  }
+  const cells: Record<string, Val> = {}
+  const slots: Record<string, string> = {}
 
   // Seed cells from app definition.
   for (const c of app.cells) {
-    state.cells[c.id] = c.init ?? zero(c.ty)
+    cells[c.id] = c.init ?? zero(c.ty)
   }
 
   // Apply each event in order.
+  let head = 0
   for (const e of events) {
-    applyEvent(state, e)
-    state.head = e.i
+    applyEvent(cells, e)
+    head = e.i
   }
 
-  return state
+  return { app, cells, slots, head }
 }
 
 function zero(ty: Ty): Val {
   switch (ty.t) {
-    case 'TInt': return { t: 'VInt', i: 0 }
-    case 'TFloat': return { t: 'VFloat', f: 0 }
-    case 'TStr': return { t: 'VStr', s: '' }
-    case 'TBool': return { t: 'VBool', b: false }
-    case 'TList': return { t: 'VList', of: ty.of, items: [] }
-    case 'TRec': return { t: 'VRec', fields: {} }
+    case 'TInt':
+      return { t: 'VInt', i: 0 }
+    case 'TFloat':
+      return { t: 'VFloat', f: 0 }
+    case 'TStr':
+      return { t: 'VStr', s: '' }
+    case 'TBool':
+      return { t: 'VBool', b: false }
+    case 'TList':
+      return { t: 'VList', of: ty.of, items: [] }
+    case 'TRec':
+      return { t: 'VRec', fields: {} }
   }
 }
 
-function applyEvent(state: FoldState, e: ValoricEvent): void {
+function applyEvent(cells: Record<string, Val>, e: ValoricEvent): void {
   switch (e.k) {
     case 'key': {
       // Key event: update a cell value.
-      const p = e.p as { cell: string; val: Val }
-      state.cells[p.cell] = p.val
+      cells[e.p.cell] = e.p.val
       break
     }
     case 'pointer': {
       // Pointer event: trigger an action.
-      const p = e.p as { action: unknown }
-      applyAction(state, p.action as ActionData)
-      break
-    }
-    case 'struct': {
-      // Structural event: add/remove/modify nodes.
-      break
-    }
-    case 'mark': {
-      // Mark event: selection, focus, etc.
-      break
-    }
-    case 'accept':
-    case 'reject': {
-      // Proposal accept/reject: journal only.
+      applyAction(cells, e.p.action)
       break
     }
   }
 }
 
-function applyAction(state: FoldState, action: ActionData): void {
+function applyAction(cells: Record<string, Val>, action: ActionData): void {
   switch (action.t) {
     case 'ASet': {
-      state.cells[action.cell] = action.to
+      cells[action.cell] = action.to
       break
     }
     case 'AIncr': {
-      const v = state.cells[action.cell]
-      if (v?.t === 'VInt') state.cells[action.cell] = { t: 'VInt', i: v.i + 1 }
+      const v = cells[action.cell]
+      if (v?.t === 'VInt') cells[action.cell] = { t: 'VInt', i: v.i + 1 }
       break
     }
     case 'AToggle': {
-      const v = state.cells[action.path.root]
-      if (v?.t === 'VBool') state.cells[action.path.root] = { t: 'VBool', b: !v.b }
+      const v = cells[action.path.root]
+      if (v?.t === 'VBool') cells[action.path.root] = { t: 'VBool', b: !v.b }
       break
     }
   }
 }
 
 /**
- * Replay a slice of events. Used for undo (rewind to a point) and
+ * Replay a prefix of the event log. Used for undo (rewind to a point) and
  * branch (edit from a rewound head).
  */
 export function replay(events: ValoricEvent[], app: App, upTo: number): FoldState {

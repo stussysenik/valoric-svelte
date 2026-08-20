@@ -89,6 +89,39 @@ export interface GraphRef {
 
 export type OutputStatus = 'draft' | 'review' | 'approved' | 'shipped'
 
+/**
+ * The only moves the approval chain allows. A caller names an action, never a
+ * target status — so "jump draft → shipped" is not expressible at the call
+ * site. Illegal action/status pairings throw (a logic bug, not data).
+ */
+export type OutputAction = 'submit' | 'approve' | 'ship' | 'reject'
+
+export const OUTPUT_FLOW: Record<OutputStatus, { next: OutputStatus | null; prev: OutputStatus | null }> = {
+  draft: { next: 'review', prev: null },
+  review: { next: 'approved', prev: 'draft' },
+  approved: { next: 'shipped', prev: 'review' },
+  shipped: { next: null, prev: 'approved' },
+}
+
+/** Resolve an action against the current status. Throws on an illegal move. */
+export function transitionOutputStatus(current: OutputStatus, action: OutputAction): OutputStatus {
+  if (action === 'reject') {
+    const prev = OUTPUT_FLOW[current].prev
+    if (!prev) throw new Error(`illegal output transition: cannot '${action}' from '${current}'`)
+    return prev
+  }
+  const actionToNext: Partial<Record<OutputAction, OutputStatus>> = {
+    submit: 'review',
+    approve: 'approved',
+    ship: 'shipped',
+  }
+  const target = actionToNext[action]
+  if (!target || OUTPUT_FLOW[current].next !== target) {
+    throw new Error(`illegal output transition: cannot '${action}' from '${current}'`)
+  }
+  return target
+}
+
 export interface Feedback {
   readonly id: FeedbackId
   readonly author: MemberId

@@ -14,6 +14,7 @@ import type {
   OutputId,
   Output,
   OutputStatus,
+  OutputAction,
   MemberId,
   Member,
   SeatRole,
@@ -23,6 +24,7 @@ import type {
   Library,
   Feedback,
 } from '../core/asset-graph.js'
+import { transitionOutputStatus } from '../core/asset-graph.js'
 import {
   OrgId as OrgIdCtor,
   ProjectId as ProjectIdCtor,
@@ -46,6 +48,7 @@ export type {
   OutputId,
   Output,
   OutputStatus,
+  OutputAction,
   MemberId,
   Member,
   SeatRole,
@@ -299,21 +302,25 @@ function createAssetGraphStore() {
       return outputId
     },
 
-    changeOutputStatus(orgId: OrgId, projectId: ProjectId, outputId: OutputId, status: OutputStatus, actor: MemberId) {
+    changeOutputStatus(orgId: OrgId, projectId: ProjectId, outputId: OutputId, action: OutputAction, actor: MemberId) {
+      let nextStatus: OutputStatus | null = null
       update((g) => ({
         ...g,
         projects: g.projects.map((p) =>
           p.id === projectId
             ? {
                 ...p,
-                outputs: p.outputs.map((o) =>
-                  o.id === outputId ? { ...o, status } : o,
-                ),
+                outputs: p.outputs.map((o) => {
+                  if (o.id !== outputId) return o
+                  nextStatus = transitionOutputStatus(o.status, action)
+                  return { ...o, status: nextStatus }
+                }),
               }
             : p,
         ),
       }))
-      audit(orgId, actor, 'output.status_changed', outputId)
+      // Audit with the resolved target so the log records what actually changed.
+      if (nextStatus) audit(orgId, actor, 'output.status_changed', `${outputId}:${action}:${nextStatus}`)
     },
 
     addFeedback(orgId: OrgId, projectId: ProjectId, outputId: OutputId, author: MemberId, body: string) {

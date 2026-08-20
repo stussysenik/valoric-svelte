@@ -2,7 +2,7 @@
 // State = fold(events). Every mutation goes through the log.
 
 import { writable, derived, get, type Readable } from 'svelte/store'
-import type { ValoricEvent } from '$core/events.js'
+import type { EventSpec, ValoricEvent } from '$core/events.js'
 import { createEvent } from '$core/events.js'
 import { fold, type FoldState } from '$core/fold.js'
 import type { App } from '$core/ir.js'
@@ -25,8 +25,9 @@ export const canRedo: Readable<boolean> = derived([past], ([$past]) => $past.len
 let seq = 0
 
 // Dispatch an event: append to log, update fold.
-export function dispatch(kind: ValoricEvent['k'], payload: unknown) {
-  const event = createEvent(seq++, 'human', kind, payload)
+// Payload is typed by kind — passing the wrong payload for a kind is a compile error.
+export function dispatch(spec: EventSpec): ValoricEvent {
+  const event = createEvent(spec, seq++, 'human')
   events.update((es) => [...es, event])
   return event
 }

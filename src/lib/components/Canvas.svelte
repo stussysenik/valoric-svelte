@@ -251,7 +251,7 @@
       </div>
 
       <!-- Draggable palette → drag a brick onto the canvas -->
-      <div class="absolute top-3 left-1/2 translate-x--50 flex gap1 bg-white br2 shadow-2 pa1 z-10 ba b--paper-30">
+      <div class="absolute top-3 left-3 flex flex-column gap1 bg-white br2 shadow-2 pa2 z-10 ba b--paper-30">
         {#each nodePalette as item}
           <div
             role="button"
@@ -260,12 +260,12 @@
             ondragstart={() => onPaletteDragStart(item.kind)}
             onclick={() => handleAddNode(item.kind)}
             onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleAddNode(item.kind) } }}
-            class="pa2 br1 bg-transparent f7 flex items-center gap1 select-none hover-bg-paper-20 transition-all"
+            class="pa2 br1 bg-transparent f7 flex items-center gap2 select-none hover-bg-paper-20 transition-all"
             class:cursor-grab={dragKind !== item.kind}
             class:bg-blue-10={dragKind === item.kind}
             title="Drag {item.label} onto the canvas, or click to add"
           >
-            <span class="f6 fw6 ink-50">{item.icon}</span>
+            <span class="f5 fw6 ink-50">{item.icon}</span>
             <span class="ink-80">{item.label}</span>
           </div>
         {/each}
@@ -281,9 +281,9 @@
 
       <!-- Zoom controls -->
       <div class="absolute bottom-3 right-3 flex flex-column gap1 z-10">
-        <button class="zoom-btn br2 bn f6 pointer bg-white ba b--paper-40 hover-bg-paper-20" onclick={() => camera.zoom(0.2)} aria-label="Zoom in">+</button>
-        <button class="zoom-btn br2 bn f6 pointer bg-white ba b--paper-40 hover-bg-paper-20" onclick={() => camera.zoom(-0.2)} aria-label="Zoom out">−</button>
-        <button class="zoom-btn br2 bn f6 pointer bg-white ba b--paper-40 hover-bg-paper-20" onclick={() => camera.reset()} aria-label="Reset view">⟲</button>
+        <button class="w3 h3 br2 bn f6 pointer bg-white ba b--paper-40 hover-bg-paper-20 flex items-center justify-center ink-70" onclick={() => camera.zoom(0.2)} aria-label="Zoom in">+</button>
+        <button class="w3 h3 br2 bn f6 pointer bg-white ba b--paper-40 hover-bg-paper-20 flex items-center justify-center ink-70" onclick={() => camera.zoom(-0.2)} aria-label="Zoom out">−</button>
+        <button class="w3 h3 br2 bn f6 pointer bg-white ba b--paper-40 hover-bg-paper-20 flex items-center justify-center ink-70" onclick={() => camera.reset()} aria-label="Reset view">⟲</button>
       </div>
 
       <!-- Hint when empty -->
@@ -422,9 +422,9 @@
   {:else if node.t === 'NGrid'}
     <div class="grid" style="grid-template-columns:repeat({node.cols === 'c2' ? 2 : node.cols === 'c3' ? 3 : node.cols === 'c4' ? 4 : 6},1fr);gap:{gapValue(node.gap)};min-height:40px;">
       {#if node.kids.length === 0}
-        <span class="f7 ink-30 italic col-span-full">empty grid</span>
+        <span class="f7 ink-30 italic" style="grid-column:1/-1">empty grid</span>
       {:else}
-        <span class="f7 ink-50 col-span-full">{node.kids.length} children</span>
+        <span class="f7 ink-50" style="grid-column:1/-1">{node.kids.length} children</span>
       {/if}
     </div>
   {:else if node.t === 'NCheckout'}
@@ -434,19 +434,4 @@
   {/if}
 {/snippet}
 
-<style>
-  .zoom-btn {
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #575757;
-  }
-  .zoom-btn:hover {
-    background: #F5F5F5;
-  }
-  .col-span-full {
-    grid-column: 1 / -1;
-  }
-</style>
+

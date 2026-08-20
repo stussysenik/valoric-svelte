@@ -2,7 +2,20 @@
 // produce byte-identical strings. Faithful port of kernel/ir/Ser.hx.
 
 import { serialize, type JsonValue } from './canonical.js'
-import { type App, type Cell, type ChildEntry, type EdgeData, type NodeKind, type Ty, type Val } from './ir.js'
+import {
+  type ActionData,
+  type AField,
+  type App,
+  type Cell,
+  type ChildEntry,
+  type EdgeData,
+  type Expr,
+  type NodeKind,
+  type Path,
+  type Step,
+  type Ty,
+  type Val,
+} from './ir.js'
 
 export function serializeApp(app: App): string {
   return serialize(appToJson(app) as JsonValue)
@@ -56,21 +69,13 @@ function valToJson(v: Val): unknown {
   }
 }
 
-function exprToJson(e: unknown): unknown {
-  const ex = e as { t: string }
-  switch (ex.t) {
-    case 'XLit': return { t: 'XLit', v: valToJson((ex as unknown as { v: Val }).v) }
-    case 'XCell': return { t: 'XCell', c: (ex as unknown as { c: string }).c }
-    case 'XField': return { t: 'XField', name: (ex as unknown as { name: string }).name }
-    case 'XBin': {
-      const b = ex as unknown as { op: string; l: unknown; r: unknown }
-      return { t: 'XBin', op: b.op, l: exprToJson(b.l), r: exprToJson(b.r) }
-    }
-    case 'XFn': {
-      const f = ex as unknown as { f: string; of: unknown }
-      return { t: 'XFn', f: f.f, of: exprToJson(f.of) }
-    }
-    default: return ex
+function exprToJson(e: Expr): unknown {
+  switch (e.t) {
+    case 'XLit': return { t: 'XLit', v: valToJson(e.v) }
+    case 'XCell': return { t: 'XCell', c: e.c }
+    case 'XField': return { t: 'XField', name: e.name }
+    case 'XBin': return { t: 'XBin', op: e.op, l: exprToJson(e.l), r: exprToJson(e.r) }
+    case 'XFn': return { t: 'XFn', f: e.f, of: exprToJson(e.of) }
   }
 }
 
@@ -98,17 +103,37 @@ function edgeToJson(e: EdgeData): unknown {
   return { src: sourceToJson(e.src), dst: e.dst }
 }
 
-function sourceToJson(s: unknown): string {
-  const src = s as { t: string }
-  return src.t === 'SCell' ? (src as unknown as { id: string }).id : `.${(src as unknown as { name: string }).name}`
+function sourceToJson(s: { t: 'SCell'; id: string } | { t: 'SField'; name: string }): string {
+  switch (s.t) {
+    case 'SCell': return s.id
+    case 'SField': return `.${s.name}`
+  }
 }
 
-function actionToJson(a: unknown): unknown {
-  const act = a as { t: string }
-  switch (act.t) {
-    case 'ASet': return { t: 'ASet', cell: (act as unknown as { cell: string }).cell, to: valToJson((act as unknown as { to: Val }).to) }
-    case 'AToggle': return { t: 'AToggle' }
-    case 'AIncr': return { t: 'AIncr', cell: (act as unknown as { cell: string }).cell }
-    default: return act
+function actionToJson(a: ActionData): unknown {
+  switch (a.t) {
+    case 'ASet': return { t: 'ASet', cell: a.cell, to: valToJson(a.to) }
+    case 'AToggle': return { t: 'AToggle', path: pathToJson(a.path) }
+    case 'AIncr': return { t: 'AIncr', cell: a.cell }
+    case 'AAppend': return { t: 'AAppend', list: a.list, seq: a.seq, fields: a.fields.map(afieldToJson) }
+    case 'ADrop': return { t: 'ADrop', list: a.list, key: exprToJson(a.key) }
+    case 'APatch': return { t: 'APatch', path: pathToJson(a.path), to: valToJson(a.to) }
+    case 'AMove': return { t: 'AMove', from: a.from, to: a.to, key: a.key, before: a.before }
   }
+}
+
+function pathToJson(p: Path): unknown {
+  return { root: p.root, steps: p.steps.map(stepToJson) }
+}
+
+function stepToJson(s: Step): unknown {
+  switch (s.t) {
+    case 'PKey': return { t: 'PKey', k: s.k }
+    case 'PField': return { t: 'PField', name: s.name }
+    case 'PRow': return { t: 'PRow', key: s.key }
+  }
+}
+
+function afieldToJson(f: AField): unknown {
+  return { name: f.name, from: exprToJson(f.from) }
 }

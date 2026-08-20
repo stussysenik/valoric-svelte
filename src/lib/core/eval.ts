@@ -1,7 +1,7 @@
 // Eval — expression evaluation and action application.
 // Faithful port of kernel/eval/Eval.hx (simplified for v0.1).
 
-import { type App, type Cell, type Expr, type Fn, type Ty, type Val } from './ir.js'
+import { type App, type Bin, type Cell, type Expr, type Fn, type Ty, type Val } from './ir.js'
 
 export interface Rt {
   readonly app: App
@@ -64,25 +64,23 @@ export function evalExpr(e: Expr, rt: Rt): Val {
   }
 }
 
-function evalBin(op: string, l: number, r: number): Val {
+function evalBin(op: Bin, l: number, r: number): Val {
   switch (op) {
     case 'bAdd': return { t: 'VInt', i: l + r }
     case 'bSub': return { t: 'VInt', i: l - r }
     case 'bMul': return { t: 'VInt', i: l * r }
     case 'bDiv': return { t: 'VInt', i: r !== 0 ? Math.floor(l / r) : 0 }
     case 'bMod': return { t: 'VInt', i: r !== 0 ? l % r : 0 }
-    default: return { t: 'VInt', i: 0 }
   }
 }
 
-function evalBinFloat(op: string, l: number, r: number): Val {
+function evalBinFloat(op: Bin, l: number, r: number): Val {
   switch (op) {
     case 'bAdd': return { t: 'VFloat', f: l + r }
     case 'bSub': return { t: 'VFloat', f: l - r }
     case 'bMul': return { t: 'VFloat', f: l * r }
     case 'bDiv': return { t: 'VFloat', f: r !== 0 ? l / r : 0 }
     case 'bMod': return { t: 'VFloat', f: r !== 0 ? l % r : 0 }
-    default: return { t: 'VFloat', f: 0 }
   }
 }
 
@@ -91,10 +89,12 @@ function evalFn(f: Fn, arg: Val, _rt: Rt): Val {
     case 'FIdStr':
     case 'FShowBool':
     case 'FReadInt':
-    case 'FShowInt': return arg
+    case 'FShowInt':
+    case 'FProject':
+    case 'FSort':
+    case 'FFilter': return arg
     case 'FUpper': return arg.t === 'VStr' ? { t: 'VStr', s: arg.s.toUpperCase() } : arg
     case 'FCount': return arg.t === 'VList' ? { t: 'VInt', i: arg.items.length } : { t: 'VInt', i: 0 }
-    default: return arg
   }
 }
 

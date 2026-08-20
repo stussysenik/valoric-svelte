@@ -115,8 +115,8 @@
     <div class="flex-1 flex flex-column overflow-hidden">
       <Canvas mode={activeMode} />
     </div>
-    <!-- Side panel: hidden on small, visible on large -->
-    <div class="dn db-l w5 bg-white flex flex-column bl b--paper-30">
+    <!-- Side panel: toggleable on all sizes, wider on desktop -->
+    <div class="dn db-l w5 w-33-l bg-white flex flex-column bl b--paper-30">
       <div class="flex-1 overflow-auto">
         <PropertyPanel />
       </div>
