@@ -1,7 +1,7 @@
 {
-  "wave": 3,
-  "change": "immutable-fold-state-machines",
-  "task": "P1 — Immutable FoldState",
+  "wave": 4,
+  "change": "build-canvas-editor",
+  "task": "Phase 0 — read the canvas-editor proposal, spec, and tasks before scaffolding",
   "gates": {
     "svelte-check": "passing",
     "vitest": "passing",
@@ -9,26 +9,34 @@
   },
   "blocked": false,
   "next": [
-    "STUDENT — implement change/immutable-fold-state-machines: readonly FoldState + status state machine",
-    "STUDENT — implement change/b2b-asset-graph-invariants: owner/plan/seat invariants + single org store"
+    "STUDENT — implement change/build-canvas-editor: one IR-backed canvas, retire NodeGraphCanvas/nodeGraph store, wire converters",
+    "STUDENT — implement change/build-collaboration: event-log CRDT seam",
+    "STUDENT — implement change/build-gui-system: top-level wiring + design system"
   ],
   "parked": [],
   "archived": [
+    "STUDENT — implement change/build-generation-seam: DONE — meta-component vocabulary + mock refactor + prompt vocab; style seat threaded through IR/parse/serialize/emit",
     "STUDENT — implement change/branded-id-types: DONE — branded ID types with constructor validation",
     "STUDENT — implement change/parse-serialize-hardening: DONE — no blind casts, exhaustive switches, validated jsonToEvent, type-directed readLitVal",
+    "STUDENT — implement change/immutable-fold-state-machines: DONE — readonly FoldState + status state machine + archive guard",
+    "STUDENT — implement change/b2b-asset-graph-invariants: DONE — owner/plan/seat invariants + single org store",
     "STUDENT — implement change/interactive-canvas: nodes selectable, draggable, deletable",
-    "STUDENT — implement change/live-preview-pane: IR → rendered HTML preview",
+    "STUDENT — implement change/live-preview-pane: IR -> rendered HTML preview",
     "STUDENT — implement change/prompt-to-ir: prompt panel sends to AI seam",
-    "STUDENT — implement change/project-save-load: persist IR documents to localStorage"
+    "STUDENT — implement change/project-save-load: persist IR documents to localStorage",
+    "STUDENT — implement change/generative-ux-and-activity-log: generative UX wired + visible activity log",
+    "STUDENT — landing redesign + editor responsive panel + gen-flow test: DONE"
   ],
   "carry": [
-    "Kernel is solid: IR → parse → fold → emit → eval. Build on top, never bypass.",
+    "Kernel is solid: IR -> parse -> fold -> emit -> eval. Build on top, never bypass.",
     "status.sh reads from state.json. verify.sh delegates to per-subsystem gates.",
     "specs/ are fission-ai decision docs. openspec/changes/ are implementation specs for student sessions.",
     "UnoCSS + Tachyons is the styling law. No <style> blocks in components.",
-    "Execution order is by blast radius: branded-id-types ✓ → parse-serialize ✓ → immutable-fold → b2b-invariants.",
-    "parse-serialize- hardening landed: okAs deleted (29 sites→as const), exprToJson/actionToJson/sourceToJson exhaustive, evalBin over Bin union, evalFn has all 9 Fn cases, jsonToEvent validates+returns Result, readLitVal is type-directed.",
-    "Branded types are live: NodeId, CellId, OrgId, ProjectId, GraphId, OutputId, MemberId, LibraryId, AuditId, FeedbackId, KnotVector."
+    "Execution order is by blast radius: branded-id-types -> parse-serialize -> immutable-fold -> b2b-invariants (all DONE).",
+    "Branded types are live: NodeId, CellId, OrgId, ProjectId, GraphId, OutputId, MemberId, LibraryId, AuditId, FeedbackId, KnotVector.",
+    "Style seat wired (wave 4 start): optional closed Style on NText/NButton/NStack/NGrid, validated in parse.ts, emitted in serialize.ts, merged to CSS in emit.ts. Tokens map to app.css/uno.config.ts palette.",
+    "Generation build order: build-generation-seam (DONE) -> build-canvas-editor -> build-collaboration -> build-gui-system.",
+    "Meta-components (wave 4): heroSection/featureCard/featureGrid/pricingTier/ctaBanner/testimonialCard/section compose existing NodeKinds + closed style tokens. Mock composes from them; live prompt teaches them as concrete JSON. No new NodeKind discriminants (microkernel law)."
   ],
-  "updated": "2026-08-18T04:05:00+02:00"
+  "updated": "2026-08-22T19:10:00+02:00"
 }
