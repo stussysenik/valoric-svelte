@@ -15,6 +15,14 @@
   let activeMode = $derived($editorMode)
   let saved = $state(false)
   let showExport = $state(false)
+  let panelOpen = $state(false)
+
+  // Panel visibility: persistent column on large (≥1024px), slide-out drawer below.
+  let panelClass = $derived(
+    panelOpen
+      ? 'bg-white flex flex-column bl b--paper-30 db fixed top-0 right-0 bottom-0 z-40 shadow-3'
+      : 'bg-white flex flex-column bl b--paper-30 dn l:db'
+  )
 
   function handleModeChange(newMode: EditorViewMode) {
     setEditorMode(newMode)
@@ -101,6 +109,14 @@
       <button class="bg-paper-20 pa1 ph2 br1 f7 pointer relative hover-bg-paper-30 transition-all" onclick={() => showExport = !showExport}>
         Export
       </button>
+      <!-- Panel toggle: visible only below large breakpoint -->
+      <button
+        class="l:dn bg-paper-20 pa1 ph2 br1 f7 pointer hover-bg-paper-30 transition-all"
+        onclick={() => panelOpen = !panelOpen}
+        aria-label="Toggle editor panel"
+      >
+        {panelOpen ? 'Close panel' : 'Properties'}
+      </button>
       {#if showExport}
         <div class="absolute l:right-3 right-0 top-100 bg-white br2 ba b--paper-30 shadow-3 z-50 pa2 flex flex-column" style="min-width:160px">
           <button class="tl pa2 f7 bg-transparent bn pointer hover-bg-paper-20 br1 transition-all" onclick={handleExportHtml}>Export HTML</button>
@@ -110,12 +126,22 @@
     </div>
   </div>
 
-  <div class="flex flex-1 overflow-hidden">
+  <div class="flex flex-1 overflow-hidden relative">
     <div class="flex-1 flex flex-column overflow-hidden">
       <Canvas mode={activeMode} />
     </div>
-    <!-- Side panel: toggleable on all sizes, wider on desktop -->
-    <div class="dn l:db w5 l:w-33 bg-white flex flex-column bl b--paper-30">
+
+    <!-- Overlay scrim for mobile drawer -->
+    {#if panelOpen}
+      <button
+        class="l:dn fixed top-0 left-0 right-0 bottom-0 bg-black-50 z-30 bn"
+        onclick={() => panelOpen = false}
+        aria-label="Close panel"
+      ></button>
+    {/if}
+
+    <!-- Side panel: persistent column on large, slide-out drawer below -->
+    <aside class={panelClass} style="width:320px;max-width:85vw;">
       <div class="flex-1 overflow-auto">
         <PropertyPanel />
       </div>
@@ -125,7 +151,7 @@
       <div class="bt b--paper-30 flex-shrink-0" style="max-height:200px;overflow:auto;">
         <ActivityPanel />
       </div>
-    </div>
+    </aside>
   </div>
 </div>
 
