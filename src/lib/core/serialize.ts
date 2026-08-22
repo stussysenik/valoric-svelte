@@ -13,6 +13,7 @@ import {
   type NodeKind,
   type Path,
   type Step,
+  type Style,
   type Ty,
   type Val,
 } from './ir.js'
@@ -79,16 +80,49 @@ function exprToJson(e: Expr): unknown {
   }
 }
 
+function styleToJson(s: Style): unknown {
+  const m: Record<string, unknown> = {}
+  if (s.align !== undefined) m.align = s.align
+  if (s.bg !== undefined) m.bg = s.bg
+  if (s.fg !== undefined) m.fg = s.fg
+  if (s.border !== undefined) m.border = { w: s.border.w }
+  if (s.family !== undefined) m.family = s.family
+  if (s.measure !== undefined) m.measure = s.measure
+  if (s.pad !== undefined) m.pad = s.pad
+  if (s.radius !== undefined) m.radius = s.radius
+  if (s.shadow !== undefined) m.shadow = s.shadow
+  if (s.step !== undefined) m.step = s.step
+  if (s.track !== undefined) m.track = s.track
+  if (s.weight !== undefined) m.weight = s.weight
+  return m
+}
+
 function nodeToJson(n: NodeKind): unknown {
   switch (n.t) {
-    case 'NStack': return { t: 'NStack', dir: n.dir, gap: n.gap, kids: n.kids.map(childToJson) }
-    case 'NText': return { t: 'NText', content: n.content }
-    case 'NButton': return { t: 'NButton', label: n.label, act: actionToJson(n.act) }
+    case 'NStack': {
+      const m: Record<string, unknown> = { t: 'NStack', dir: n.dir, gap: n.gap, kids: n.kids.map(childToJson) }
+      if (n.style !== undefined) m.style = styleToJson(n.style)
+      return m
+    }
+    case 'NText': {
+      const m: Record<string, unknown> = { t: 'NText', content: n.content }
+      if (n.style !== undefined) m.style = styleToJson(n.style)
+      return m
+    }
+    case 'NButton': {
+      const m: Record<string, unknown> = { t: 'NButton', label: n.label, act: actionToJson(n.act) }
+      if (n.style !== undefined) m.style = styleToJson(n.style)
+      return m
+    }
     case 'NInput': return { t: 'NInput', cell: n.cell, placeholder: n.placeholder }
     case 'NEach': return { t: 'NEach', src: n.src, kids: n.kids.map(childToJson) }
     case 'NImg': return { t: 'NImg', src: n.src, alt: n.alt }
     case 'NScreen': return { t: 'NScreen', title: n.title, kids: n.kids.map(childToJson) }
-    case 'NGrid': return { t: 'NGrid', cols: n.cols, gap: n.gap, kids: n.kids.map(childToJson) }
+    case 'NGrid': {
+      const m: Record<string, unknown> = { t: 'NGrid', cols: n.cols, gap: n.gap, kids: n.kids.map(childToJson) }
+      if (n.style !== undefined) m.style = styleToJson(n.style)
+      return m
+    }
     case 'NCheckout': return { t: 'NCheckout', handler: n.handler }
     case 'NPath': return { t: 'NPath', degree: n.degree, from: exprToJson(n.from) }
     case 'NSurface': return { t: 'NSurface', degreeU: n.degreeU, degreeV: n.degreeV, knotsU: n.knotsU, knotsV: n.knotsV, from: exprToJson(n.from) }

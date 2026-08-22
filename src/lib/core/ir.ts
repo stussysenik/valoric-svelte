@@ -131,6 +131,62 @@ export type Role =
   | 'RVal'
   | 'RNone'
 
+// ---------------------------------------------------------------------------
+// Style seat — closed token sets. Optional on a node; omit any field rather
+// than guessing. Every value here is one the parser accepts — the emit layer
+// maps these semantic tokens to CSS. No raw hex, no invented names.
+// ---------------------------------------------------------------------------
+
+export type StyleAlign = 'start' | 'center' | 'end' | 'stretch'
+
+export type StyleColor =
+  | 'ink-subtle' | 'ink-soft' | 'ink-mid' | 'ink-bold' | 'ink-heavy'
+  | 'paper-soft' | 'paper-mid' | 'paper-deep'
+  | 'blue-soft' | 'blue-mid' | 'blue-deep'
+  | 'amber-soft' | 'amber-mid' | 'amber-deep'
+  | 'green-soft' | 'green-mid' | 'green-deep'
+  | 'red-soft' | 'red-mid' | 'red-deep'
+
+export type StyleBorderWidth = 'hair' | 'thin' | 'thick'
+
+export type StyleFamily = 'sans' | 'serif' | 'mono'
+
+export type StyleMeasure = 'tight' | 'snug' | 'comfy' | 'open' | 'wide'
+
+export type StyleRadius = 's' | 'm' | 'l' | 'full'
+
+export type StyleShadow = 'soft' | 'mid' | 'deep' | 'hard'
+
+export type StyleStep = 'm2' | 'm1' | '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7'
+
+export type StyleTrack = 'tight' | 'snug' | 'normal' | 'loose'
+
+export type StyleWeight = 'thin' | 'light' | 'regular' | 'medium' | 'bold' | 'heavy'
+
+export interface StyleBorder {
+  readonly w: StyleBorderWidth
+}
+
+export interface Style {
+  readonly align?: StyleAlign
+  readonly bg?: StyleColor
+  readonly fg?: StyleColor
+  readonly border?: StyleBorder
+  readonly family?: StyleFamily
+  readonly measure?: StyleMeasure
+  readonly pad?: StyleMeasure
+  readonly radius?: StyleRadius
+  readonly shadow?: StyleShadow
+  readonly step?: StyleStep
+  readonly track?: StyleTrack
+  readonly weight?: StyleWeight
+}
+
+/** Mutable builder form of Style — used by the parser to accumulate tokens. */
+export type MutableStyle = {
+  -readonly [K in keyof Style]?: Style[K]
+}
+
 export interface ChildEntry {
   readonly id: NodeId
   readonly pos: string
@@ -138,14 +194,14 @@ export interface ChildEntry {
 }
 
 export type NodeKind =
-  | { t: 'NStack'; dir: Dir; gap: SpaceRank; kids: ChildEntry[] }
-  | { t: 'NText'; content: string }
-  | { t: 'NButton'; label: string; act: ActionData }
+  | { t: 'NStack'; dir: Dir; gap: SpaceRank; kids: ChildEntry[]; style?: Style }
+  | { t: 'NText'; content: string; style?: Style }
+  | { t: 'NButton'; label: string; act: ActionData; style?: Style }
   | { t: 'NInput'; cell: CellId; placeholder: string }
   | { t: 'NEach'; src: CellId; kids: ChildEntry[] }
   | { t: 'NImg'; src: string; alt: string }
   | { t: 'NScreen'; title: string; kids: ChildEntry[] }
-  | { t: 'NGrid'; cols: Cols; gap: SpaceRank; kids: ChildEntry[] }
+  | { t: 'NGrid'; cols: Cols; gap: SpaceRank; kids: ChildEntry[]; style?: Style }
   | { t: 'NCheckout'; handler: string }
   | { t: 'NPath'; degree: number; from: Expr }
   | { t: 'NSurface'; degreeU: number; degreeV: number; knotsU: KnotVector; knotsV: KnotVector; from: Expr }

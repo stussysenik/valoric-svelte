@@ -16,11 +16,19 @@
 
 import { serializeApp } from '../core/serialize.js'
 import type { App, NodeKind } from '../core/ir.js'
-import { CellId, NodeId } from '../core/ids.js'
+import { NodeId } from '../core/ids.js'
 import type { Generated, Generator, Prompt } from './types.js'
 import { extractEntities } from './extract.js'
 import { counterTemplate } from '../templates/counter.js'
 import { todoTemplate } from '../templates/todo.js'
+import {
+  heroSection,
+  featureGrid,
+  pricingTier,
+  ctaBanner,
+  testimonialCard,
+  section,
+} from './meta-components.js'
 
 // ---------------------------------------------------------------------------
 // Routing
@@ -51,67 +59,49 @@ function routeFor(text: string): App {
 // Dynamic landing page builder — turns extracted entities into IR.
 // ---------------------------------------------------------------------------
 
-function textNode(content: string): NodeKind {
-  return { t: 'NText', content }
-}
-
-function buttonNode(label: string): NodeKind {
-  return { t: 'NButton', label, act: { t: 'AIncr', cell: CellId('root') } }
+/** A one-line body for a feature card, derived from its title — never the old static boilerplate. */
+function featureBody(title: string): string {
+  return `Everything you need to ${title.toLowerCase()}, without the complexity.`
 }
 
 function buildDynamicLanding(text: string): App {
   const e = extractEntities(text)
 
-  // Hero section
-  const heroKids: NodeKind[] = [
-    textNode(e.productName),
-    textNode(e.tagline),
-  ]
-  if (e.hasCta) heroKids.push(buttonNode('Get Started Free'))
-
+  // The meta-component builders own design (step, weight, color, radius, border);
+  // this function owns composition — choosing which sections appear and feeding
+  // extracted entities into them. No raw textNode/buttonNode, no boilerplate body.
   const kids: NodeKind[] = [
-    { t: 'NStack', dir: 'dv', gap: 'between', kids: heroKids.map((k, i) => ({ id: NodeId(`hero-${i}`), pos: String.fromCharCode(97 + i), k })) },
+    heroSection(e.productName, e.tagline, e.hasCta ? 'Get Started Free' : undefined),
   ]
 
-  // Features section
   if (e.features.length > 0) {
-    const cols: 'c2' | 'c3' = e.features.length >= 3 ? 'c3' : 'c2'
-    const featureKids = e.features.map((f) => ({
-      t: 'NStack' as const, dir: 'dv' as const, gap: 'within' as const,
-      kids: [
-        { id: NodeId('title'), pos: 'a', k: textNode(f) },
-        { id: NodeId('desc'), pos: 'b', k: textNode('Built-in, ready to use, easy to customize.') },
-      ],
-    }))
-    kids.push({
-      t: 'NGrid', cols, gap: 'between',
-      kids: featureKids.map((k, i) => ({ id: NodeId(`feat-${i}`), pos: String.fromCharCode(97 + i), k })),
-    })
+    kids.push(
+      featureGrid(e.features.map((f) => ({ title: f, desc: featureBody(f) }))),
+    )
   }
 
-  // Pricing section (if requested)
   if (e.hasPricing) {
-    const priceCols: NodeKind[] = [
-      { t: 'NStack', dir: 'dv', gap: 'within', kids: [
-        { id: NodeId('title'), pos: 'a', k: textNode('Starter') },
-        { id: NodeId('price'), pos: 'b', k: textNode('$0/mo') },
-        { id: NodeId('cta'), pos: 'c', k: buttonNode('Start Free') },
-      ]},
-      { t: 'NStack', dir: 'dv', gap: 'within', kids: [
-        { id: NodeId('title'), pos: 'a', k: textNode('Pro') },
-        { id: NodeId('price'), pos: 'b', k: textNode('$29/mo') },
-        { id: NodeId('cta'), pos: 'c', k: buttonNode('Start Pro') },
-      ]},
-      { t: 'NStack', dir: 'dv', gap: 'within', kids: [
-        { id: NodeId('title'), pos: 'a', k: textNode('Business') },
-        { id: NodeId('price'), pos: 'b', k: textNode('$79/mo') },
-        { id: NodeId('cta'), pos: 'c', k: buttonNode('Contact Sales') },
-      ]},
-    ]
-    kids.push({
-      t: 'NGrid', cols: 'c3', gap: 'between',
-      kids: priceCols.map((k, i) => ({ id: NodeId(`price-${i}`), pos: String.fromCharCode(97 + i), k })),
-    })
+    kids.push(
+      section('Pricing', [
+        pricingTier('Starter', '$0', '/mo', ['Single player', 'Community support'], 'Start Free'),
+        pricingTier('Pro', '$29', '/mo', ['Team seats', 'Priority support', 'Integrations'], 'Start Pro', true),
+        pricingTier('Business', '$79', '/mo', ['SSO', 'SLA', 'Dedicated CSM'], 'Contact Sales'),
+      ]),
+    )
+  }
+
+  if (e.hasTestimonials) {
+    kids.push(
+      section('Loved by teams', [
+        testimonialCard('Shipped in days, not quarters.', '— a founding engineer'),
+        testimonialCard('Finally a tool our whole team agrees on.', '— a product lead'),
+        testimonialCard('The offline-first promise actually holds.', '— an engineering manager'),
+      ]),
+    )
+  }
+
+  if (e.hasCta) {
+    kids.push(ctaBanner('Ready to build?', 'Start Free'))
   }
 
   return {

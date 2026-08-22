@@ -13,6 +13,9 @@ import {
   type Fn,
   type NodeKind,
   type Source,
+  type Style,
+  type StyleBorder,
+  type MutableStyle,
   type Ty,
   type Val,
 } from './ir.js'
@@ -26,6 +29,23 @@ const ID_RE = /^[a-z][a-z0-9-]{0,63}$/
 const DIRS = ['dh', 'dv'] as const
 const COLS = ['c2', 'c3', 'c4', 'c6'] as const
 const BINS = ['bAdd', 'bSub', 'bMul', 'bDiv', 'bMod'] as const
+const STYLE_ALIGN = ['start', 'center', 'end', 'stretch'] as const
+const STYLE_COLOR = [
+  'ink-subtle', 'ink-soft', 'ink-mid', 'ink-bold', 'ink-heavy',
+  'paper-soft', 'paper-mid', 'paper-deep',
+  'blue-soft', 'blue-mid', 'blue-deep',
+  'amber-soft', 'amber-mid', 'amber-deep',
+  'green-soft', 'green-mid', 'green-deep',
+  'red-soft', 'red-mid', 'red-deep',
+] as const
+const STYLE_BORDER_W = ['hair', 'thin', 'thick'] as const
+const STYLE_FAMILY = ['sans', 'serif', 'mono'] as const
+const STYLE_MEASURE = ['tight', 'snug', 'comfy', 'open', 'wide'] as const
+const STYLE_RADIUS = ['s', 'm', 'l', 'full'] as const
+const STYLE_SHADOW = ['soft', 'mid', 'deep', 'hard'] as const
+const STYLE_STEP = ['m2', 'm1', '0', '1', '2', '3', '4', '5', '6', '7'] as const
+const STYLE_TRACK = ['tight', 'snug', 'normal', 'loose'] as const
+const STYLE_WEIGHT = ['thin', 'light', 'regular', 'medium', 'bold', 'heavy'] as const
 
 export function parseApp(bytes: string): Result<App> {
   let doc: JsonValue
@@ -341,6 +361,114 @@ function readAction(v: JsonValue, path: string): Result<ActionData> {
   }
 }
 
+/**
+ * Read an optional style seat. Every token is validated against its closed set;
+ * an unknown value is a Gate 1 refusal (never silently passed through). Unknown
+ * keys are refused too — the style seat is a closed algebra, like the rest of the IR.
+ */
+function readStyle(v: JsonValue, path: string): Result<Style> {
+  const o = readObject(v, path)
+  if (!o.ok) return o as never
+  const s: MutableStyle = {}
+  for (const key of Object.keys(o.value)) {
+    const fv = o.value[key]!
+    switch (key) {
+      case 'align': {
+        const r = readEnum(fv, STYLE_ALIGN, `${path}.align`)
+        if (!r.ok) return r as never
+        s.align = r.value
+        break
+      }
+      case 'bg': {
+        const r = readEnum(fv, STYLE_COLOR, `${path}.bg`)
+        if (!r.ok) return r as never
+        s.bg = r.value
+        break
+      }
+      case 'fg': {
+        const r = readEnum(fv, STYLE_COLOR, `${path}.fg`)
+        if (!r.ok) return r as never
+        s.fg = r.value
+        break
+      }
+      case 'border': {
+        const bo = readObject(fv, `${path}.border`)
+        if (!bo.ok) return bo as never
+        const wVal = bo.value.w
+        if (wVal === undefined) return fail('G1Shape', `${path}.border.w`, 'missing border width')
+        const w = readEnum(wVal, STYLE_BORDER_W, `${path}.border.w`)
+        if (!w.ok) return w as never
+        s.border = { w: w.value }
+        break
+      }
+      case 'family': {
+        const r = readEnum(fv, STYLE_FAMILY, `${path}.family`)
+        if (!r.ok) return r as never
+        s.family = r.value
+        break
+      }
+      case 'measure': {
+        const r = readEnum(fv, STYLE_MEASURE, `${path}.measure`)
+        if (!r.ok) return r as never
+        s.measure = r.value
+        break
+      }
+      case 'pad': {
+        const r = readEnum(fv, STYLE_MEASURE, `${path}.pad`)
+        if (!r.ok) return r as never
+        s.pad = r.value
+        break
+      }
+      case 'radius': {
+        const r = readEnum(fv, STYLE_RADIUS, `${path}.radius`)
+        if (!r.ok) return r as never
+        s.radius = r.value
+        break
+      }
+      case 'shadow': {
+        const r = readEnum(fv, STYLE_SHADOW, `${path}.shadow`)
+        if (!r.ok) return r as never
+        s.shadow = r.value
+        break
+      }
+      case 'step': {
+        const r = readEnum(fv, STYLE_STEP, `${path}.step`)
+        if (!r.ok) return r as never
+        s.step = r.value
+        break
+      }
+      case 'track': {
+        const r = readEnum(fv, STYLE_TRACK, `${path}.track`)
+        if (!r.ok) return r as never
+        s.track = r.value
+        break
+      }
+      case 'weight': {
+        const r = readEnum(fv, STYLE_WEIGHT, `${path}.weight`)
+        if (!r.ok) return r as never
+        s.weight = r.value
+        break
+      }
+      default:
+        return fail('G1Shape', `${path}.${key}`, `unknown style token: "${key}"`)
+    }
+  }
+  return ok(s)
+}
+
+/**
+ * Read an optional style seat for a node, returning a spreadable object:
+ * `{ style }` when present, `{}` when absent. Spreading (not assigning) keeps
+ * `exactOptionalPropertyTypes` happy — an absent style leaves the property
+ * unset rather than `undefined`.
+ */
+function readOptionalStyle(v: JsonValue | undefined, path: string): Result<{ style: Style } | {}> {
+  if (v === undefined) return ok({})
+  const s = readStyle(v, path)
+  if (!s.ok) return s as never
+  return ok({ style: s.value })
+}
+
 function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<NodeKind> {
   const o = readObject(v, path)
   if (!o.ok) return o
@@ -353,19 +481,25 @@ function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<N
       if (!gap.ok) return gap
       const kids = readArray(req(o.value, 'kids', path), `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
       if (!kids.ok) return kids
-      return ok({ t: 'NStack' as const, dir: dir.value, gap: gap.value as never, kids: kids.value })
+      const style = readOptionalStyle(o.value.style, `${path}.style`)
+      if (!style.ok) return style as never
+      return ok({ t: 'NStack' as const, dir: dir.value, gap: gap.value as never, kids: kids.value, ...style.value })
     }
     case 'NText': {
       const content = readString(req(o.value, 'content', path), `${path}.content`)
       if (!content.ok) return content
-      return ok({ t: 'NText' as const, content: content.value })
+      const style = readOptionalStyle(o.value.style, `${path}.style`)
+      if (!style.ok) return style as never
+      return ok({ t: 'NText' as const, content: content.value, ...style.value })
     }
     case 'NButton': {
       const label = readString(req(o.value, 'label', path), `${path}.label`)
       if (!label.ok) return label
       const act = readAction(req(o.value, 'act', path), `${path}.act`)
       if (!act.ok) return act
-      return ok({ t: 'NButton' as const, label: label.value, act: act.value })
+      const style = readOptionalStyle(o.value.style, `${path}.style`)
+      if (!style.ok) return style as never
+      return ok({ t: 'NButton' as const, label: label.value, act: act.value, ...style.value })
     }
     case 'NInput': {
       const cell = readId(req(o.value, 'cell', path), `${path}.cell`)
@@ -402,7 +536,9 @@ function readNode(v: JsonValue, path: string, cellTy: Map<string, Ty>): Result<N
       if (!gap.ok) return gap
       const kids = readArray(req(o.value, 'kids', path), `${path}.kids`, (k, kp) => readChildEntry(k, kp, cellTy))
       if (!kids.ok) return kids
-      return ok({ t: 'NGrid' as const, cols: cols.value, gap: gap.value as never, kids: kids.value })
+      const style = readOptionalStyle(o.value.style, `${path}.style`)
+      if (!style.ok) return style as never
+      return ok({ t: 'NGrid' as const, cols: cols.value, gap: gap.value as never, kids: kids.value, ...style.value })
     }
     case 'NCheckout': {
       const handler = readString(req(o.value, 'handler', path), `${path}.handler`)

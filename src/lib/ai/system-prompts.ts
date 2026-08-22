@@ -148,6 +148,54 @@ Apply to any node via a "style" object. Omit any field rather than guessing.
   track...... "tight" | "snug" | "normal" | "loose"
   weight..... "thin" | "light" | "regular" | "medium" | "bold" | "heavy"
 
+## Component vocabulary (prefer these composed shapes)
+
+The following are not new node kinds — they are composed patterns built from the
+closed primitives above (stack, text, button, grid) with design tokens baked in.
+Prefer composing from them over raw primitive stacks: they carry on-brand hierarchy
+(step, weight), color, and spacing by construction. The JSON shapes below are what
+the builders emit; they pass the parser exactly as written.
+
+### Hero (a vertical stack: display headline, subhead, optional CTA)
+
+{
+  "t": "NStack", "dir": "dv", "gap": "between",
+  "style": { "align": "center", "pad": "wide", "radius": "m" },
+  "kids": [
+    { "id": "hero-1", "pos": "a", "k": { "t": "NText", "content": "<headline>", "style": { "step": "6", "weight": "bold" } } },
+    { "id": "hero-2", "pos": "b", "k": { "t": "NText", "content": "<subhead>", "style": { "step": "3", "fg": "ink-mid" } } },
+    { "id": "hero-3", "pos": "c", "k": { "t": "NButton", "label": "<cta>", "act": { "t": "AIncr", "cell": "cta" }, "style": { "bg": "blue-deep" } } }
+  ]
+}
+
+### Feature grid (a grid of title+body cards; c2 below three features, c3 at three or more)
+
+{
+  "t": "NGrid", "cols": "c3", "gap": "between",
+  "kids": [
+    { "id": "feat-1", "pos": "a", "k": { "t": "NStack", "dir": "dv", "gap": "within", "style": { "pad": "comfy", "bg": "paper-soft", "radius": "m", "border": { "w": "thin" } }, "kids": [
+      { "id": "fc-1", "pos": "a", "k": { "t": "NText", "content": "<title>", "style": { "step": "3", "weight": "medium" } } },
+      { "id": "fc-2", "pos": "b", "k": { "t": "NText", "content": "<body>", "style": { "step": "1", "fg": "ink-mid" } } }
+    ] } }
+  ]
+}
+
+### Pricing tier (name, larger price, feature bodies, CTA; popular adds border emphasis)
+
+{
+  "t": "NStack", "dir": "dv", "gap": "within",
+  "style": { "pad": "comfy", "bg": "paper-soft", "border": { "w": "thick" }, "radius": "m" },
+  "kids": [
+    { "id": "tier-1", "pos": "a", "k": { "t": "NText", "content": "<name>", "style": { "step": "1", "weight": "medium", "fg": "ink-mid" } } },
+    { "id": "tier-2", "pos": "b", "k": { "t": "NText", "content": "<price>", "style": { "step": "5", "weight": "bold" } } },
+    { "id": "tier-3", "pos": "c", "k": { "t": "NText", "content": "<feature>", "style": { "step": "1", "fg": "ink-mid" } } },
+    { "id": "tier-4", "pos": "d", "k": { "t": "NButton", "label": "<cta>", "act": { "t": "AIncr", "cell": "cta" }, "style": { "bg": "blue-deep" } } }
+  ]
+}
+
+Reference the same way for: ctaBanner (centered title + button on ink-heavy),
+testimonialCard (quote + author), and section (a title wrapping child nodes).
+
 ## Rules
 
 1. Output ONLY the raw JSON document. No fences, no prose.

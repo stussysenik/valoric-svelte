@@ -4,7 +4,7 @@
 //
 // Faithful to kernel/emit/Emit.hx and valoric-flutter/lib/src/emit/emit.dart.
 
-import type { NodeKind, ChildEntry, Val } from './ir.js'
+import type { NodeKind, ChildEntry, Style, Val } from './ir.js'
 import type { FoldState } from './fold.js'
 
 // A rendered node is a Svelte component descriptor.
@@ -79,6 +79,7 @@ function emitStack(
       border: isSelected ? '2px solid #5C7CFF' : '2px solid transparent',
       cursor: 'pointer',
       transition: 'all 150ms ease',
+      ...styleToCss(node.style),
     },
     classes: ['valoric-stack', `valoric-stack-${dir}`],
   }
@@ -110,6 +111,7 @@ function emitText(
       color: '#141414',
       lineHeight: '1.5',
       margin: '0',
+      ...styleToCss(node.style),
     },
     classes: ['valoric-text'],
   }
@@ -136,6 +138,7 @@ function emitButton(
       cursor: 'pointer',
       transition: 'all 150ms ease',
       boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
+      ...styleToCss(node.style),
     },
     classes: ['valoric-button'],
   }
@@ -254,6 +257,7 @@ function emitGrid(
       gridTemplateColumns: `repeat(${cols}, 1fr)`,
       gap,
       width: '100%',
+      ...styleToCss(node.style),
     },
     classes: ['valoric-grid', `valoric-grid-c${cols}`],
   }
@@ -357,5 +361,147 @@ function spaceToGap(rank: string): string {
     case 'sections': return '2rem'
     case 'page': return '4rem'
     default: return '1rem'
+  }
+}
+
+/**
+ * Map a semantic style seat to concrete CSS. Tokens mirror the closed sets in
+ * ir.ts and the palette in app.css / uno.config.ts — no raw hex is invented
+ * here, only the canonical values the design system already defines. An empty
+ * style yields an empty record so callers can spread unconditionally.
+ */
+function styleToCss(style: Style | undefined): Record<string, string> {
+  if (!style) return {}
+  const css: Record<string, string> = {}
+
+  if (style.fg !== undefined) css.color = colorToHex(style.fg)
+  if (style.bg !== undefined) css.backgroundColor = colorToHex(style.bg)
+  if (style.family !== undefined) css.fontFamily = familyToCss(style.family)
+  if (style.weight !== undefined) css.fontWeight = weightToCss(style.weight)
+  if (style.step !== undefined) css.fontSize = stepToCss(style.step)
+  if (style.track !== undefined) css.letterSpacing = trackToCss(style.track)
+  if (style.measure !== undefined) css.lineHeight = measureToCss(style.measure)
+  if (style.align !== undefined) css.textAlign = style.align
+  if (style.pad !== undefined) css.padding = measureToCss(style.pad)
+  if (style.radius !== undefined) css.borderRadius = radiusToCss(style.radius)
+  if (style.shadow !== undefined) css.boxShadow = shadowToCss(style.shadow)
+  if (style.border !== undefined) {
+    const width = style.border.w === 'hair' ? '1px' : style.border.w === 'thin' ? '1px' : '2px'
+    css.border = `${width} solid ${css.color ?? colorToHex('ink-mid')}`
+  }
+
+  return css
+}
+
+/** Semantic color token → hex, from the app palette. */
+function colorToHex(token: string): string {
+  switch (token) {
+    // ink
+    case 'ink-subtle': return '#BDBDBD'
+    case 'ink-soft': return '#8C8C8C'
+    case 'ink-mid': return '#575757'
+    case 'ink-bold': return '#2A2A2A'
+    case 'ink-heavy': return '#141414'
+    // paper
+    case 'paper-soft': return '#FCFCFC'
+    case 'paper-mid': return '#F5F5F5'
+    case 'paper-deep': return '#EBEBEB'
+    // blue
+    case 'blue-soft': return '#EDF5FF'
+    case 'blue-mid': return '#DCEBFF'
+    case 'blue-deep': return '#0D82F5'
+    // amber
+    case 'amber-soft': return '#FFF8E6'
+    case 'amber-mid': return '#FFEFC4'
+    case 'amber-deep': return '#E8A200'
+    // green
+    case 'green-soft': return '#EAF8F0'
+    case 'green-mid': return '#D6F1E2'
+    case 'green-deep': return '#14AE5C'
+    // red
+    case 'red-soft': return '#FDECEB'
+    case 'red-mid': return '#F4A9A4'
+    case 'red-deep': return '#E5484D'
+    default: return '#141414'
+  }
+}
+
+function familyToCss(f: string): string {
+  switch (f) {
+    case 'serif': return 'Instrument Serif, Georgia, serif'
+    case 'mono': return 'SF Mono, ui-monospace, monospace'
+    default: return 'SF Pro Text, system-ui, -apple-system, sans-serif'
+  }
+}
+
+/** Weight tokens → numeric font-weight, a 100–900 scale. */
+function weightToCss(w: string): string {
+  switch (w) {
+    case 'thin': return '100'
+    case 'light': return '300'
+    case 'regular': return '400'
+    case 'medium': return '500'
+    case 'bold': return '700'
+    case 'heavy': return '900'
+    default: return '400'
+  }
+}
+
+/** Step tokens → font-size, a 10-step type scale from caption (m2) to display (7). */
+function stepToCss(s: string): string {
+  switch (s) {
+    case 'm2': return '0.6875rem'
+    case 'm1': return '0.75rem'
+    case '0': return '0.875rem'
+    case '1': return '1rem'
+    case '2': return '1.125rem'
+    case '3': return '1.25rem'
+    case '4': return '1.5rem'
+    case '5': return '1.875rem'
+    case '6': return '2.25rem'
+    case '7': return '3rem'
+    default: return '1rem'
+  }
+}
+
+/** Track (letter-spacing) tokens. */
+function trackToCss(t: string): string {
+  switch (t) {
+    case 'tight': return '-0.025em'
+    case 'snug': return '-0.0125em'
+    case 'loose': return '0.05em'
+    default: return '0'
+  }
+}
+
+/** Measure tokens double as line-height and padding. */
+function measureToCss(m: string): string {
+  switch (m) {
+    case 'tight': return '0.25rem'
+    case 'snug': return '0.5rem'
+    case 'comfy': return '1rem'
+    case 'open': return '1.5rem'
+    case 'wide': return '2rem'
+    default: return '1rem'
+  }
+}
+
+function radiusToCss(r: string): string {
+  switch (r) {
+    case 's': return '0.25rem'
+    case 'm': return '0.5rem'
+    case 'l': return '1rem'
+    case 'full': return '9999px'
+    default: return '0'
+  }
+}
+
+function shadowToCss(s: string): string {
+  switch (s) {
+    case 'soft': return '0 1px 2px rgba(0,0,0,0.06)'
+    case 'mid': return '0 4px 8px rgba(0,0,0,0.1)'
+    case 'deep': return '0 12px 24px rgba(0,0,0,0.15)'
+    case 'hard': return '0 2px 4px rgba(0,0,0,0.2)'
+    default: return 'none'
   }
 }
