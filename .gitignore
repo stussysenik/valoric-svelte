@@ -36,3 +36,4 @@ references/oss/
 *.sln
 *.sw?
 .vercel
+.npmrc
