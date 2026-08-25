@@ -5,7 +5,7 @@ import { writable, get } from 'svelte/store'
 import type { Route } from '$lib/router.js'
 
 export type HomeScreen = 'editor' | 'landing' | 'dashboard'
-export type EditorViewMode = 'visual' | 'graph' | 'svelte' | 'html' | 'ir'
+export type EditorViewMode = 'visual' | 'svelte' | 'html' | 'ir'
 
 export interface ViewStep {
   route: Route

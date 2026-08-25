@@ -208,6 +208,77 @@ export function flattenNodes(node: NodeKind, id: string = 'root', depth: number 
   return self
 }
 
+/**
+ * Re-parent `nodeId` under `newParentId` ('root' = screen). IR-true: the node
+ * is extracted from its current location and appended to the target's kids with
+ * a fresh pos. Cycle-safe (refuses to move a node into its own subtree) and
+ * refuses leaf targets. Returns the same tree when the move is a no-op.
+ */
+export function moveToParent(app: App, nodeId: string, newParentId: string): App {
+  if (nodeId === newParentId) return app
+  const moved = findNode(app.root, nodeId)
+  if (!moved) return app
+  if (newParentId !== 'root') {
+    const parent = findNode(app.root, newParentId)
+    if (!parent || kidsOf(parent) === null) return app
+  } else if (app.root.t !== 'NScreen') {
+    return app
+  }
+  // Cycle guard: newParentId must not be within the moved node's own subtree.
+  if (subtreeContains(moved, newParentId)) return app
+
+  const { tree: without, entry } = extractChild(app.root, nodeId)
+  if (!entry) return app
+  const root = insertChild(without, newParentId, entry)
+  return { ...app, root }
+}
+
+/** Does the subtree at `node` contain a child with the given id? */
+function subtreeContains(node: NodeKind, id: string): boolean {
+  const kids = kidsOf(node)
+  if (!kids) return false
+  for (const kid of kids) {
+    if (kid.id === id) return true
+    if (subtreeContains(kid.k, id)) return true
+  }
+  return false
+}
+
+/** Remove the child matching `id`, returning the rebuilt tree plus the entry. */
+function extractChild(node: NodeKind, id: string): { tree: NodeKind; entry: ChildEntry | null } {
+  const kids = kidsOf(node)
+  if (!kids) return { tree: node, entry: null }
+  const idx = kids.findIndex((kid) => kid.id === id)
+  if (idx !== -1) {
+    return { tree: setKids(node, [...kids.slice(0, idx), ...kids.slice(idx + 1)]), entry: kids[idx]! }
+  }
+  let found: ChildEntry | null = null
+  const newKids = kids.map((kid) => {
+    if (found) return kid
+    const res = extractChild(kid.k, id)
+    if (res.entry) {
+      found = res.entry
+      return { ...kid, k: res.tree }
+    }
+    return kid
+  })
+  if (!found) return { tree: node, entry: null }
+  return { tree: setKids(node, newKids), entry: found }
+}
+
+/** Append `entry` (with a fresh pos) to the kids of the node identified by targetId ('root' = screen). */
+function insertChild(node: NodeKind, targetId: string, entry: ChildEntry): NodeKind {
+  if (targetId === 'root') {
+    if (node.t !== 'NScreen') return node
+    return { ...node, kids: [...node.kids, { ...entry, pos: nextPos(node.kids) }] }
+  }
+  return mapChild(node, targetId, (n) => {
+    const kids = kidsOf(n)
+    if (!kids) return n
+    return setKids(n, [...kids, { ...entry, pos: nextPos(kids) }])
+  })
+}
+
 function nodeLabel(n: NodeKind): string {
   switch (n.t) {
     case 'NText':

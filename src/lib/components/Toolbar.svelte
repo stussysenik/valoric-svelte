@@ -23,7 +23,6 @@
 
   const modes: { id: EditorViewMode; label: string }[] = [
     { id: 'visual', label: 'Visual' },
-    { id: 'graph', label: 'Node Graph' },
     { id: 'svelte', label: 'Svelte' },
     { id: 'html', label: 'HTML' },
     { id: 'ir', label: 'IR' },
